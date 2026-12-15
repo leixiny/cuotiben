@@ -1,0 +1,78 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {}
+  },
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "错题本",
+        "navigationBarBackgroundColor": "#4A6CF7",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": false
+      }
+    },
+    {
+      "path": "pages/add/add",
+      "style": {
+        "navigationBarTitleText": "录入错题",
+        "navigationBarBackgroundColor": "#4A6CF7",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/detail/detail",
+      "style": {
+        "navigationBarTitleText": "错题详情",
+        "navigationBarBackgroundColor": "#4A6CF7",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/knowledge/knowledge",
+      "style": {
+        "navigationBarTitleText": "知识点",
+        "navigationBarBackgroundColor": "#4A6CF7",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/review/review",
+      "style": {
+        "navigationBarTitleText": "复习计划",
+        "navigationBarBackgroundColor": "#4A6CF7",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/settings/settings",
+      "style": {
+        "navigationBarTitleText": "设置",
+        "navigationBarBackgroundColor": "#4A6CF7",
+        "navigationBarTextStyle": "white"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "错题本",
+    "navigationBarBackgroundColor": "#4A6CF7",
+    "backgroundColor": "#F5F7FA",
+    "app-plus": {
+      "background": "#F5F7FA"
+    }
+  },
+  "tabBar": {
+    "color": "#9AA4B2",
+    "selectedColor": "#4A6CF7",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "错题" },
+      { "pagePath": "pages/review/review", "text": "复习" },
+      { "pagePath": "pages/knowledge/knowledge", "text": "知识点" },
+      { "pagePath": "pages/settings/settings", "text": "设置" }
+    ]
+  }
+}
