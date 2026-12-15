@@ -1,0 +1,238 @@
+<template>
+  <view class="page">
+    <view class="card">
+      <view class="section-title">1. 拍照或选图</view>
+      <view v-if="!imagePath" class="picker" @tap="chooseImage">
+        <view class="picker-icon">📷</view>
+        <view class="picker-title">点击拍照或从相册选择</view>
+        <view class="picker-desc">只发送题目区域给 AI 识别，图片仅保存在本机</view>
+      </view>
+      <view v-else class="preview-wrap">
+        <image :src="imagePath" class="preview" mode="aspectFit" @tap="previewImage" />
+        <view class="preview-actions">
+          <text class="link" @tap="chooseImage">重新选择</text>
+          <text class="link danger" @tap="clearImage">删除图片</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-title row between">
+        <text>2. AI 识别结果</text>
+        <text v-if="ai.isDemo()" class="demo-badge">演示模式</text>
+      </view>
+
+      <view v-if="!recognized">
+        <view class="hint">拍照后点击下方按钮，AI 会自动识别科目、题型并归类知识点。</view>
+        <view class="btn-primary" @tap="doRecognize">开始 AI 识别</view>
+      </view>
+
+      <view v-else>
+        <view v-if="needConfirm" class="warn-box">
+          <view class="warn-title">识别把握不大，请确认以下内容</view>
+          <view class="warn-desc">图片可能模糊或超出范围。请核对题干，并手动选择科目和题型后再保存。你没有输入的内容会保留。</view>
+        </view>
+        <view v-else class="success-box">✓ 识别完成，置信度 {{ Math.round(confidence * 100) }}%，可直接保存</view>
+
+        <view class="form-item">
+          <text class="form-label">题干</text>
+          <textarea class="form-input form-textarea" v-model="question" placeholder="识别出的题目文字，可修改" />
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">科目</text>
+          <picker :value="subjectIndex" :range="subjects" @change="onSubject">
+            <view class="form-input picker-value">{{ subject }}</view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">题型</text>
+          <picker :value="qtypeIndex" :range="qtypes" @change="onQtype">
+            <view class="form-input picker-value">{{ qtype }}</view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">知识点（最多3个，逗号分隔）</text>
+          <input class="form-input" v-model="knowledgeText" placeholder="例如：二次函数,函数图像,最值" />
+        </view>
+
+        <view class="btn-primary" @tap="save">保存到错题本</view>
+        <view class="btn-ghost re-btn" @tap="doRecognize">重新识别</view>
+      </view>
+    </view>
+
+    <view v-if="errorMsg" class="error-toast">
+      <text>{{ errorMsg }}</text>
+      <text class="error-close" @tap="errorMsg=''">×</text>
+    </view>
+  </view>
+</template>
+
+<script>
+import db from '../../utils/db.js'
+import ai from '../../utils/ai.js'
+
+export default {
+  data() {
+    return {
+      imagePath: '',
+      imageBase64: '',
+      question: '',
+      subject: '数学',
+      qtype: '解答题',
+      knowledgeText: '',
+      confidence: 1,
+      recognized: false,
+      needConfirm: false,
+      recognizing: false,
+      errorMsg: '',
+      subjects: ai.SUBJECTS,
+      qtypes: ai.QTYPES
+    }
+  },
+  computed: {
+    subjectIndex() { return this.subjects.indexOf(this.subject) },
+    qtypeIndex() { return this.qtypes.indexOf(this.qtype) }
+  },
+  methods: {
+    chooseImage() {
+      uni.chooseImage({
+        count: 1,
+        sourceType: ['camera', 'album'],
+        success: res => {
+          this.imagePath = res.tempFilePaths[0]
+          this.recognized = false
+          this.errorMsg = ''
+          this.readBase64(this.imagePath)
+        }
+      })
+    },
+    readBase64(path) {
+      // #ifdef APP-PLUS
+      plus.io.resolveLocalFileSystemURL(path, entry => {
+        entry.file(file => {
+          const reader = new plus.io.FileReader()
+          reader.onloadend = e => {
+            const result = String(e.target.result || '')
+            this.imageBase64 = result.indexOf(',') >= 0 ? result.split(',')[1] : result
+          }
+          reader.readAsDataURL(file)
+        })
+      })
+      // #endif
+      // #ifdef H5
+      const reader = new FileReader()
+      fetch(path).then(r => r.blob()).then(blob => {
+        reader.onloadend = e => {
+          const result = String(e.target.result || '')
+          this.imageBase64 = result.indexOf(',') >= 0 ? result.split(',')[1] : result
+        }
+        reader.readAsDataURL(blob)
+      }).catch(() => {})
+      // #endif
+    },
+    previewImage() {
+      uni.previewImage({ urls: [this.imagePath] })
+    },
+    clearImage() {
+      this.imagePath = ''
+      this.imageBase64 = ''
+      this.recognized = false
+    },
+    onSubject(e) {
+      this.subject = this.subjects[Number(e.detail.value)]
+    },
+    onQtype(e) {
+      this.qtype = this.qtypes[Number(e.detail.value)]
+    },
+    doRecognize() {
+      if (!this.imagePath && !this.question) {
+        this.errorMsg = '请先拍照或输入题干'
+        return
+      }
+      this.recognizing = true
+      this.errorMsg = ''
+      ai.recognizeWithError(this.imageBase64, this.question).then(result => {
+        this.recognizing = false
+        this.question = result.question || this.question
+        this.subject = result.subject
+        this.qtype = result.qtype
+        this.knowledgeText = (result.knowledge || []).join(',')
+        this.confidence = result.confidence
+        this.recognized = result.status !== 'failed'
+        this.needConfirm = result.confidence < 0.7 || result.status === 'failed'
+        if (result.status === 'failed') {
+          this.errorMsg = '没有识别出文字，请换角度再拍一次，或手动输入题干'
+        }
+      }).catch(err => {
+        this.recognizing = false
+        this.errorMsg = err.message || '识别失败，请重试'
+        this.recognized = true
+        this.needConfirm = true
+        this.subject = this.subject || '数学'
+        this.qtype = this.qtype || '解答题'
+        this.confidence = 0.3
+      })
+    },
+    save() {
+      const question = this.question.trim()
+      if (!question) {
+        this.errorMsg = '题干不能为空，请手动输入'
+        return
+      }
+      if (this.needConfirm) {
+        this.subject = this.subject || '其他'
+        this.qtype = this.qtype || '其他'
+      }
+      const knowledge = this.knowledgeText.split(/[,，]/).map(x => x.trim()).filter(Boolean).slice(0, 3)
+      db.add({
+        question,
+        subject: this.subject,
+        qtype: this.qtype,
+        knowledge,
+        image: this.imagePath || '',
+        confidence: this.confidence
+      }).then(() => {
+        knowledge.forEach(k => db.addKnowledge(k, this.subject))
+        uni.showToast({ title: '已保存', icon: 'success' })
+        setTimeout(() => uni.navigateBack(), 600)
+      })
+    }
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.page { padding-bottom: 60rpx; }
+.section-title { font-size: 30rpx; font-weight: 600; margin-bottom: 20rpx; }
+.demo-badge { font-size: 20rpx; color: $warning; background: #FEF3C7; padding: 4rpx 12rpx; border-radius: 100rpx; }
+.picker {
+  border: 2rpx dashed #C7D2FE; border-radius: 16rpx;
+  padding: 60rpx 30rpx; text-align: center; background: $primary-light;
+}
+.picker-icon { font-size: 80rpx; }
+.picker-title { font-size: 28rpx; color: $primary; margin-top: 16rpx; }
+.picker-desc { font-size: 22rpx; color: $text-sub; margin-top: 12rpx; line-height: 1.5; }
+.preview-wrap { text-align: center; }
+.preview { width: 100%; height: 400rpx; background: #F3F4F6; border-radius: 12rpx; }
+.preview-actions { display: flex; justify-content: space-between; margin-top: 20rpx; }
+.link { font-size: 26rpx; color: $primary; }
+.link.danger { color: $danger; }
+.hint { font-size: 24rpx; color: $text-sub; line-height: 1.6; margin-bottom: 24rpx; }
+.success-box { font-size: 24rpx; color: $success; background: #DCFCE7; padding: 18rpx 20rpx; border-radius: 12rpx; margin-bottom: 24rpx; }
+.warn-box { background: #FEF3C7; border-radius: 12rpx; padding: 20rpx; margin-bottom: 24rpx; }
+.warn-title { font-size: 26rpx; color: #B45309; font-weight: 600; }
+.warn-desc { font-size: 22rpx; color: #92400E; line-height: 1.6; margin-top: 8rpx; }
+.picker-value { line-height: 52rpx; }
+.re-btn { margin-top: 20rpx; }
+.error-toast {
+  position: fixed; left: 24rpx; right: 24rpx; bottom: 40rpx;
+  background: #FEE2E2; color: #B91C1C; padding: 24rpx;
+  border-radius: 12rpx; font-size: 26rpx;
+  display: flex; justify-content: space-between; align-items: center;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.1); z-index: 20;
+}
+.error-close { font-size: 40rpx; padding-left: 20rpx; }
+</style>
