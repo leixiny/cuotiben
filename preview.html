@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>错题本 · 本地预览</title>
+<style>
+:root{
+  --primary:#4A6CF7;--primary-light:#EEF2FF;--success:#16A34A;--warning:#F59E0B;
+  --danger:#EF4444;--text-main:#1F2937;--text-sub:#6B7280;--text-light:#9CA3AF;
+  --bg:#F5F7FA;--card:#FFFFFF;--border:#E5E7EB;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#eef1f7;color:var(--text-main);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 60px}
+.head-wrap{width:100%;max-width:860px;text-align:center;margin-bottom:18px}
+.page-h{font-size:22px;font-weight:700;letter-spacing:.5px}
+.page-sub{font-size:13px;color:var(--text-sub);margin-top:6px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.jump button{border:1px solid #d7deea;background:#fff;color:#4b5563;font-size:12px;padding:7px 14px;border-radius:100px;cursor:pointer;transition:.15s}
+.jump button:hover{border-color:var(--primary);color:var(--primary)}
+.jump button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.stage{display:flex;gap:34px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.tips{width:250px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;margin-top:8px}
+.tips h4{font-size:14px;margin-bottom:12px;color:var(--text-main)}
+.tips ul{list-style:none;font-size:12.5px;color:var(--text-sub);line-height:1.9}
+.tips li{padding-left:16px;position:relative}
+.tips li:before{content:'';position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--primary)}
+.tips .hl{color:var(--warning);font-weight:600}
+.phone{width:375px;height:760px;background:#111;border-radius:44px;padding:11px;box-shadow:0 24px 60px rgba(20,30,60,.28),0 4px 12px rgba(0,0,0,.2);flex-shrink:0}
+.screen{width:100%;height:100%;background:var(--bg);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.statusbar{height:34px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600;flex-shrink:0}
+.navbar{height:46px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;position:relative;flex-shrink:0}
+.nav-back{position:absolute;left:14px;top:0;height:46px;display:flex;align-items:center;font-size:24px;cursor:pointer;width:40px}
+.content{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.content::-webkit-scrollbar{width:0}
+.tabbar{height:58px;background:#fff;border-top:1px solid var(--border);display:flex;flex-shrink:0}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9aa4b2;font-size:10px;cursor:pointer}
+.tab .ic{font-size:20px;line-height:1}
+.tab.on{color:var(--primary)}
+.card{background:var(--card);border-radius:8px;padding:12px;margin:10px 12px;box-shadow:0 1px 6px rgba(17,24,39,.04)}
+.row{display:flex;align-items:center}.between{justify-content:space-between}.grow{flex:1}
+.muted{color:var(--text-sub)}.light{color:var(--text-light)}
+.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:100px;font-size:11px;background:var(--primary-light);color:var(--primary);margin-right:6px}
+.tag-gray{background:#F3F4F6;color:var(--text-sub)}.tag-green{background:#DCFCE7;color:var(--success)}.tag-orange{background:#FEF3C7;color:#B45309}
+.btn-primary{background:var(--primary);color:#fff;border-radius:6px;height:44px;line-height:44px;text-align:center;font-size:15px;font-weight:500;cursor:pointer}
+.btn-primary:active{opacity:.85}
+.btn-ghost{background:var(--primary-light);color:var(--primary);border-radius:6px;height:44px;line-height:44px;text-align:center;font-size:15px;cursor:pointer}
+.btn-danger{background:#FEE2E2;color:var(--danger)}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 24px;color:var(--text-light)}
+.empty-icon{font-size:48px;line-height:1;margin-bottom:12px;opacity:.5}
+.empty-title{font-size:15px;color:var(--text-sub);margin-bottom:6px}
+.empty-desc{font-size:12px;text-align:center;line-height:1.6}
+.form-item{margin-bottom:14px}
+.form-label{font-size:13px;color:var(--text-sub);margin-bottom:6px;display:block}
+.form-input{background:#F9FAFB;border:1px solid var(--border);border-radius:6px;padding:9px 10px;font-size:14px;width:100%;min-height:44px;font-family:inherit;color:var(--text-main);outline:none}
+.form-input:focus{border-color:var(--primary)}
+textarea.form-input{min-height:100px;resize:none;line-height:1.5}
+.hero{background:linear-gradient(135deg,#4A6CF7,#6C8CFB);padding:20px 16px 60px;color:#fff;border-radius:0 0 20px 20px}
+.hero-title{font-size:22px;font-weight:600}
+.hero-sub{font-size:12px;opacity:.85;margin-top:4px}
+.hero-stats{display:flex;margin-top:18px}
+.stat{flex:1;display:flex;flex-direction:column}
+.stat-num{font-size:22px;font-weight:600}.stat-label{font-size:11px;opacity:.85;margin-top:2px}
+.toolbar{margin-top:-35px;padding:0 12px;position:relative;z-index:2}
+.search-box{display:flex;align-items:center;background:#fff;border-radius:8px;padding:0 12px;height:44px;box-shadow:0 2px 10px rgba(17,24,39,.08)}
+.search-icon{font-size:14px;margin-right:8px}
+.search-input{flex:1;border:none;outline:none;font-size:14px;font-family:inherit;color:var(--text-main)}
+.search-clear{font-size:20px;color:var(--text-light);cursor:pointer;padding:0 4px}
+.filter-row{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.filter-row::-webkit-scrollbar{height:0}
+.filter-chip{flex-shrink:0;padding:6px 14px;background:#fff;color:var(--text-sub);border-radius:100px;font-size:13px;border:1px solid var(--border);cursor:pointer}
+.filter-chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.list{margin-top:6px}
+.item{padding:14px}
+.question{font-size:15px;line-height:1.6;margin:10px 0 8px}
+.ellipsis-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.date{font-size:11px}
+.knowledge-row{flex-wrap:wrap}
+.k-tag{font-size:11px;color:var(--primary);margin-right:7px}
+.fab{position:absolute;right:20px;bottom:74px;width:54px;height:54px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(74,108,247,.4);z-index:10;cursor:pointer}
+.fab-plus{font-size:32px;line-height:1;font-weight:300}
+.section-title{font-size:15px;font-weight:600;margin-bottom:10px}
+.demo-badge{font-size:10px;color:var(--warning);background:#FEF3C7;padding:2px 6px;border-radius:100px}
+.picker{border:2px dashed #C7D2FE;border-radius:8px;padding:30px 15px;text-align:center;background:var(--primary-light);cursor:pointer}
+.picker-icon{font-size:40px}.picker-title{font-size:14px;color:var(--primary);margin-top:8px}.picker-desc{font-size:11px;color:var(--text-sub);margin-top:6px;line-height:1.5}
+.preview{width:100%;height:180px;background:#F3F4F6;border-radius:6px;object-fit:contain;display:block}
+.preview-actions{display:flex;justify-content:space-between;margin-top:10px}
+.link{font-size:13px;color:var(--primary);cursor:pointer}.link.danger{color:var(--danger)}
+.hint{font-size:12px;color:var(--text-sub);line-height:1.6;margin-bottom:12px}
+.success-box{font-size:12px;color:var(--success);background:#DCFCE7;padding:9px 10px;border-radius:6px;margin-bottom:12px}
+.warn-box{background:#FEF3C7;border-radius:6px;padding:10px;margin-bottom:12px}
+.warn-title{font-size:13px;color:#B45309;font-weight:600}.warn-desc{font-size:11px;color:#92400E;line-height:1.6;margin-top:4px}
+.re-btn{margin-top:10px}
+.error-toast{position:absolute;left:12px;right:12px;bottom:70px;background:#FEE2E2;color:#B91C1C;padding:12px;border-radius:6px;font-size:13px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.1);z-index:20}
+.error-close{font-size:20px;padding-left:10px;cursor:pointer}
+.confidence{font-size:11px;color:var(--text-sub);margin-top:10px}.confidence-warn{color:var(--warning)}
+.confidence-ok{color:var(--success)}
+.small{font-size:11px}
+.btn-row{display:flex;gap:10px}
+.half-btn{flex:1;text-align:center;border-radius:6px;height:40px;line-height:40px;font-size:13px;cursor:pointer}
+.summary{margin-top:-20px;position:relative;z-index:2}
+.summary-num{font-size:28px;font-weight:600;color:var(--primary)}.summary-label{font-size:12px;color:var(--text-sub)}
+.start-btn{width:120px}
+.study{padding:15px 12px}
+.progress{text-align:center;color:var(--text-sub);font-size:13px;margin-bottom:10px}
+.question-card{min-height:200px}
+.mb{margin-bottom:12px}
+.think-tip{font-size:12px;color:var(--text-light);text-align:center;margin-top:30px}
+.answer{margin-top:15px;padding-top:12px;border-top:1px solid var(--border)}
+.answer-label{font-size:12px;color:var(--text-sub);margin-bottom:6px}
+.action{margin-top:10px}.quit{text-align:center;color:var(--text-light);font-size:12px;margin-top:15px;cursor:pointer}
+.add-card{padding:14px}
+.subject-pick{background:var(--primary-light);color:var(--primary);padding:9px 10px;border-radius:6px;font-size:13px;margin-left:8px;cursor:pointer;white-space:nowrap}
+.add-btn{margin-top:10px}
+.group{padding:14px}.group-title{font-size:15px;font-weight:600;margin-bottom:12px}.group-title.sub{font-size:13px;margin-top:12px;margin-bottom:6px}
+.tag-list{display:flex;flex-wrap:wrap;gap:8px}
+.kp{display:flex;align-items:center;background:var(--primary-light);color:var(--primary);border-radius:100px;padding:6px 10px}
+.kp-name{font-size:13px}.kp-del{font-size:16px;margin-left:6px;line-height:1;opacity:.6;cursor:pointer}
+.switch-row{display:flex;align-items:center;padding:5px 0 12px;border-bottom:1px solid var(--border)}
+.switch-label{font-size:14px}.switch-desc{font-size:11px;color:var(--text-sub);margin-top:3px}
+.sw{width:44px;height:26px;border-radius:100px;background:#d1d5db;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.sw.on{background:var(--primary)}
+.sw:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on:after{left:21px}
+.demo-note{font-size:12px;color:var(--text-sub);line-height:1.7;background:var(--primary-light);padding:10px;border-radius:6px}
+.save-btn{margin-top:6px}
+.menu-row{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.menu-row:last-child{border-bottom:none}
+.menu-icon{font-size:20px;margin-right:10px}.menu-label{font-size:14px}.menu-desc{font-size:11px;color:var(--text-sub);margin-top:3px}.arrow{font-size:20px;color:var(--text-light)}
+.security-item{display:flex;padding:7px 0;font-size:12px;gap:6px}
+.sec-k{width:64px;flex-shrink:0}.sec-v{flex:1;color:var(--text-sub);line-height:1.5}
+.footer{text-align:center;color:var(--text-light);font-size:11px;padding:20px 0}
+.delete-btn{text-align:center;font-size:14px;cursor:pointer}
+.toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(17,24,39,.9);color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;z-index:50;max-width:80%;text-align:center}
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:40;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal{background:#fff;border-radius:12px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:10px}
+.modal-content{font-size:13px;color:var(--text-sub);line-height:1.7;white-space:pre-wrap}
+.modal-input{width:100%;min-height:120px;border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px;font-family:inherit;margin-top:8px;resize:none}
+.modal-btns{display:flex;gap:10px;margin-top:16px}
+.modal-btns>div{flex:1;text-align:center;height:40px;line-height:40px;border-radius:6px;font-size:14px;cursor:pointer}
+.m-cancel{background:#F3F4F6;color:var(--text-sub)}.m-ok{background:var(--primary);color:#fff}.m-ok.danger{background:var(--danger)}
+.sim-bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.sim-bar span{font-size:10px;color:var(--text-light)}
+.picker-analysis{padding:20px 15px}
+.image-hint{font-size:10px;color:var(--text-light);text-align:center;margin-top:4px}
+.empty-mini{font-size:12px;color:var(--text-light);background:#F9FAFB;border-radius:6px;padding:16px;text-align:center;line-height:1.6}
+.re-upload{font-size:13px;color:var(--primary);text-align:center;padding:12px 0 2px;cursor:pointer}
+.answer-gap{margin-top:12px}
+.preview{height:150px}
+.sim-btn{font-size:10px;border:1px solid #f0c674;color:#B45309;background:#FEF3C7;padding:3px 8px;border-radius:100px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="head-wrap">
+  <div class="page-h">错题本 · 本地交互预览</div>
+  <div class="page-sub">HBuilderX 工程的可视化外壳，数据存在浏览器本地，可直接点按体验完整流程</div>
+  <div class="jump" id="jump"></div>
+</div>
+<div class="stage">
+  <div class="tips">
+    <h4>建议这样体验</h4>
+    <ul>
+      <li>首页点右下角 <b>＋</b> 进入录入</li>
+      <li>选一张图或直接用文字，点 <b>开始 AI 识别</b></li>
+      <li>录入页可拍照上传<b>解析图</b>（答案/板书照片）</li>
+      <li>详情页可<b>原题复现</b>、放大看解析</li>
+      <li class="hl">录入页底部有"模拟识别失败"，用来演练异常场景</li>
+      <li><b>复习</b>页可翻卡回想、标记掌握</li>
+      <li><b>设置</b>页可导出数据、看权限说明</li>
+      <li>刷新页面数据仍在（本地持久化）</li>
+    </ul>
+    <div style="margin-top:14px;font-size:11px;color:var(--text-light);line-height:1.7">这是演示外壳，非最终 APK。真机的摄像头与 SQLite 需装包后验证。</div>
+  </div>
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span>●●●  ▰</span></div>
+      <div class="navbar" id="navbar"></div>
+      <div class="content" id="content"></div>
+      <div class="tabbar" id="tabbar"></div>
+      <div id="overlay"></div>
+    </div>
+  </div>
+</div>
+<input type="file" id="fileInput" accept="image/*" style="display:none">
+
+<script>
+var SUBJECTS=['数学','物理','化学','英语','语文','生物','历史','地理','政治','其他'];
+var QTYPES=['选择题','填空题','解答题','判断题','实验题','其他'];
+var K={m:'mb_mistakes',k:'mb_knowledge',r:'mb_reviews',c:'mb_cfg'};
+var now=new Date().toISOString();
+function sampleImg(type){
+ var txt=type==='analysis'?'解析：配方得 f(x)=(x-1)²-1，最小值为 -1':'原题照片：已知 f(x)=x²-2x，求区间 [0,3] 最小值';
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220"><rect width="420" height="220" fill="#f8fafc"/><rect x="10" y="10" width="400" height="200" rx="10" fill="#ffffff" stroke="#cbd5e1"/><text x="28" y="70" font-size="19" fill="#1f2937">错题题目 / 标准答案</text><text x="28" y="115" font-size="15" fill="#475569">'+txt+'</text><text x="28" y="175" font-size="13" fill="#94a3b8">（示例图片 · 演示用）</text></svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function seed(){if(!localStorage.getItem(K.m)){localStorage.setItem(K.m,JSON.stringify([
+ {id:1,question:'已知函数 f(x)=x²-2x，求 f(x) 在区间 [0,3] 上的最小值。',subject:'数学',qtype:'解答题',knowledge:['函数','二次函数','最值'],image:sampleImg('question'),analysis:sampleImg('analysis'),confidence:.96,mastery:0,created_at:now},
+ {id:2,question:'下列词语中加点字读音完全正确的一项是（  ）',subject:'语文',qtype:'选择题',knowledge:['字音','易错字'],image:sampleImg('question'),analysis:sampleImg('analysis'),confidence:.92,mastery:1,created_at:now},
+ {id:3,question:'一个物体从静止开始做匀加速直线运动，加速度 a=2m/s²，求 3s 末的速度。',subject:'物理',qtype:'解答题',knowledge:['运动学','匀加速'],image:sampleImg('question'),analysis:sampleImg('analysis'),confidence:.88,mastery:0,created_at:now},
+ {id:4,question:'She often takes photos. 选出划线部分发音不同的一项。',subject:'英语',qtype:'选择题',knowledge:['语音','元音字母'],image:sampleImg('question'),analysis:'',confidence:.73,mastery:0,created_at:now}
+]));localStorage.setItem(K.k,JSON.stringify([{id:1,name:'二次函数',subject:'数学'},{id:2,name:'字音',subject:'语文'},{id:3,name:'匀加速',subject:'物理'}]));localStorage.setItem(K.r,'[]')}
+ if(!localStorage.getItem('mb_img_migrated')){
+  getM().forEach(function(x){if(!x.image)x.image=sampleImg('question');if(x.analysis===undefined)x.analysis=x.id%2===1?sampleImg('analysis'):''});
+  setM(getM());localStorage.setItem('mb_img_migrated','1')
+ }
+ if(!localStorage.getItem(K.c))localStorage.setItem(K.c,JSON.stringify({demoMode:true}))}
+function getM(){return JSON.parse(localStorage.getItem(K.m)||'[]')}
+function setM(v){localStorage.setItem(K.m,JSON.stringify(v))}
+function getK(){return JSON.parse(localStorage.getItem(K.k)||'[]')}
+function setK(v){localStorage.setItem(K.k,JSON.stringify(v))}
+function getR(){return JSON.parse(localStorage.getItem(K.r)||'[]')}
+function setR(v){localStorage.setItem(K.r,JSON.stringify(v))}
+function getCfg(){return JSON.parse(localStorage.getItem(K.c)||'{}')}
+function setCfg(v){localStorage.setItem(K.c,JSON.stringify(v))}
+function uid(){return Date.now()+Math.floor(Math.random()*1000)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shortDate(s){return s?String(s).slice(5,10):''}
+function fmtDate(s){return s?String(s).slice(0,16).replace('T',' '):''}
+
+var state={stack:[{page:'index'}],keyword:'',subject:'全部',draft:null,detailId:null,study:null};
+seed();
+
+var titles={index:'错题本',add:'录入错题',detail:'错题详情',review:'复习计划',knowledge:'知识点',settings:'设置'};
+var tabs=[{page:'index',ic:'📝',name:'错题'},{page:'review',ic:'🔄',name:'复习'},{page:'knowledge',ic:'🏷️',name:'知识点'},{page:'settings',ic:'⚙️',name:'设置'}];
+var jumps=[{page:'index',name:'首页列表'},{page:'add',name:'录入 · 识别'},{page:'detail',name:'错题详情'},{page:'review',name:'复习翻卡'},{page:'knowledge',name:'知识点'},{page:'settings',name:'设置'}];
+
+function cur(){return state.stack[state.stack.length-1]}
+function goTab(p){state.stack=[{page:p}];state.keyword='';state.subject='全部';render()}
+function push(page,id){state.stack.push({page:page,id:id});render()}
+function back(){if(state.stack.length>1){state.stack.pop();render()}}
+
+function renderJump(){document.getElementById('jump').innerHTML=jumps.map(function(j){var on=(j.page==='add'||j.page==='detail')?cur().page===j.page:cur().page===j.page;return '<button data-jump="'+j.page+'" class="'+(on?'on':'')+'">'+j.name+'</button>'}).join('')}
+function renderNav(){var c=cur();var backBtn=state.stack.length>1?'<div class="nav-back" data-act="back">‹</div>':'';document.getElementById('navbar').innerHTML=backBtn+'<span>'+titles[c.page]+'</span>'}
+function renderTab(){var c=cur();var sub=state.stack.length>1;document.getElementById('tabbar').style.display=sub?'none':'flex';document.getElementById('tabbar').innerHTML=tabs.map(function(t){return '<div class="tab '+(c.page===t.page?'on':'')+'" data-tab="'+t.page+'"><span class="ic">'+t.ic+'</span><span>'+t.name+'</span></div>'}).join('')}
+function render(){renderJump();renderNav();renderTab();var c=cur();var el=document.getElementById('content');
+ if(c.page==='index')el.innerHTML=viewIndex();
+ else if(c.page==='add')el.innerHTML=viewAdd();
+ else if(c.page==='detail')el.innerHTML=viewDetail();
+ else if(c.page==='review')el.innerHTML=viewReview();
+ else if(c.page==='knowledge')el.innerHTML=viewKnowledge();
+ else if(c.page==='settings')el.innerHTML=viewSettings();
+ el.scrollTop=0;
+}
+
+function stats(){var l=getM(),bd={},m=0,p=0;l.forEach(function(x){bd[x.subject]=(bd[x.subject]||0)+1;x.mastery?m++:p++});return {total:l.length,mastered:m,pending:p,bySubject:bd}}
+function indexListHtml(){
+ var l=getM();
+ var f=l.filter(function(x){var sk=state.subject==='全部'||x.subject===state.subject;var kw=state.keyword.trim().toLowerCase();var kk=!kw||x.question.toLowerCase().indexOf(kw)>=0||x.knowledge.some(function(k){return k.toLowerCase().indexOf(kw)>=0});return sk&&kk});
+ return f.length?f.map(function(x){var tag=x.mastery?'<span class="tag tag-green">已掌握</span>':(x.confidence<.7?'<span class="tag tag-orange">待确认</span>':'');return '<div class="card item" data-open="'+x.id+'"><div class="row between"><div class="row"><span class="tag">'+esc(x.subject)+'</span><span class="tag tag-gray">'+esc(x.qtype)+'</span>'+tag+'</div><span class="light date">'+shortDate(x.created_at)+'</span></div><div class="question ellipsis-2">'+esc(x.question)+'</div><div class="row knowledge-row">'+x.knowledge.map(function(k){return '<span class="k-tag">#'+esc(k)+'</span>'}).join('')+'</div></div>'}).join(''):
+  '<div class="empty"><div class="empty-icon">📷</div><div class="empty-title">'+(l.length===0?'还没有错题':'没有找到相关内容')+'</div><div class="empty-desc">'+(l.length===0?'还没有错题，点右下角拍照添加第一道吧':'换个关键词或科目试试')+'</div></div>';
+}
+function viewIndex(){
+ var s=stats();
+ var chips=['全部','数学','语文','英语','物理','化学','其他'].map(function(x){return '<div class="filter-chip '+(state.subject===x?'active':'')+'" data-subject="'+x+'">'+x+'</div>'}).join('');
+ return '<div class="hero"><div class="hero-title">我的错题本</div><div class="hero-sub">拍照录入 · AI 归类 · 间隔复习</div><div class="hero-stats"><div class="stat"><span class="stat-num">'+s.total+'</span><span class="stat-label">总错题</span></div><div class="stat"><span class="stat-num">'+s.pending+'</span><span class="stat-label">待掌握</span></div><div class="stat"><span class="stat-num">'+s.mastered+'</span><span class="stat-label">已掌握</span></div></div></div>'+
+ '<div class="toolbar"><div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" class="search-input" placeholder="搜索题干或知识点" value="'+esc(state.keyword)+'"><span class="search-clear" data-act="clearSearch" style="display:'+(state.keyword?'block':'none')+'">×</span></div><div class="filter-row">'+chips+'</div></div>'+
+ '<div class="list" id="listArea">'+indexListHtml()+'</div><div class="fab" data-act="goAdd"><span class="fab-plus">＋</span></div>';
+}
+function updateSearch(){
+ var la=document.getElementById('listArea');if(la)la.innerHTML=indexListHtml();
+ var clear=document.querySelector('.search-clear');if(clear)clear.style.display=state.keyword?'block':'none';
+}
+
+function viewAdd(){
+ if(!state.draft)state.draft={image:'',analysis:'',question:'',subject:'数学',qtype:'解答题',knowledgeText:'',confidence:1,recognized:false,needConfirm:false,errorMsg:''};
+ var d=state.draft;
+ var picker=d.image?'<div class="preview-wrap"><img class="preview" src="'+d.image+'" alt="题目图片"><div class="preview-actions"><span class="link" data-act="chooseImage" data-target="question">重新拍摄</span><span class="link danger" data-act="clearImage" data-target="question">删除原题</span></div></div>':
+  '<div class="picker" data-act="chooseImage" data-target="question"><div class="picker-icon">📷</div><div class="picker-title">点击拍照或从相册选择</div><div class="picker-desc">原图会完整保存在本机，之后可在错题里随时复现查看</div></div>';
+ var ana=d.analysis?'<div class="preview-wrap"><img class="preview" src="'+d.analysis+'" alt="解析图片"><div class="preview-actions"><span class="link" data-act="chooseImage" data-target="analysis">重新选择</span><span class="link danger" data-act="clearImage" data-target="analysis">删除解析图</span></div></div>':
+  '<div class="picker picker-analysis" data-act="chooseImage" data-target="analysis"><div class="picker-icon">📝</div><div class="picker-title">拍照上传答案或讲解</div><div class="picker-desc">拍下标准答案、老师板书或解题过程，复习时可查看</div></div>';
+ var result;
+ if(!d.recognized){
+  result='<div class="hint">拍照后点击下方按钮，AI 会自动识别科目、题型并归类知识点。</div><div class="btn-primary" data-act="recognize">开始 AI 识别</div>';
+ }else{
+  var box=d.needConfirm?'<div class="warn-box"><div class="warn-title">识别把握不大，请确认以下内容</div><div class="warn-desc">图片可能模糊或超出范围。请核对题干，并手动选择科目和题型后再保存。你没有输入的内容会保留。</div></div>':
+   '<div class="success-box">✓ 识别完成，置信度 '+Math.round(d.confidence*100)+'%，可直接保存</div>';
+  result=box+
+  '<div class="form-item"><span class="form-label">题干</span><textarea class="form-input" data-model="question" placeholder="识别出的题目文字，可修改">'+esc(d.question)+'</textarea></div>'+
+  '<div class="form-item"><span class="form-label">科目</span><select class="form-input" data-model="subject">'+SUBJECTS.map(function(x){return '<option '+(d.subject===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select></div>'+
+  '<div class="form-item"><span class="form-label">题型</span><select class="form-input" data-model="qtype">'+QTYPES.map(function(x){return '<option '+(d.qtype===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select></div>'+
+  '<div class="form-item"><span class="form-label">知识点（最多3个，逗号分隔）</span><input class="form-input" data-model="knowledgeText" value="'+esc(d.knowledgeText)+'" placeholder="例如：二次函数,函数图像,最值"></div>'+
+  '<div class="btn-primary" data-act="saveMistake">保存到错题本</div><div class="btn-ghost re-btn" data-act="recognize">重新识别</div>';
+ }
+ var err=d.errorMsg?'<div class="error-toast"><span>'+esc(d.errorMsg)+'</span><span class="error-close" data-act="clearErr">×</span></div>':'';
+ return '<div class="card"><div class="section-title">1. 拍摄原题</div>'+picker+'</div>'+
+ '<div class="card"><div class="section-title">2. 上传解析图（可选）</div>'+ana+'</div>'+
+ '<div class="card"><div class="section-title row between"><span>3. AI 识别结果</span><span class="demo-badge">演示模式</span></div>'+result+
+ '<div class="sim-bar"><span>预览专用：</span><span class="sim-btn" data-act="simFail">模拟识别失败</span><span class="sim-btn" data-act="simLow">模拟低置信度</span></div></div>'+err;
+}
+
+function viewDetail(){
+ var x=getM().find(function(v){return String(v.id)===String(cur().id)});
+ if(!x)return '<div class="empty"><div class="empty-icon">📄</div><div class="empty-title">未找到这道错题</div></div>';
+ var rv=getR().filter(function(r){return String(r.mistake_id)===String(x.id)});
+ var cf=x.confidence<.7?'<span class="confidence-warn">（较低，建议核对）</span>':'<span class="confidence-ok">（可靠）</span>';
+ var hist=rv.length?rv.map(function(r){return '<div class="review-row"><span class="small">'+fmtDate(r.reviewed_at)+'</span><span class="'+(r.result==='已掌握'?'ok':'again')+'" style="font-size:12px">'+r.result+'</span></div>'}).join(''):'<div class="light small">还没有复习记录</div>';
+ return '<div class="card"><div class="row between"><div class="row"><span class="tag">'+esc(x.subject)+'</span><span class="tag tag-gray">'+esc(x.qtype)+'</span>'+(x.mastery?'<span class="tag tag-green">已掌握</span>':'<span class="tag tag-orange">待复习</span>')+'</div><span class="light small">'+fmtDate(x.created_at)+'</span></div>'+
+  '<div class="question">'+esc(x.question)+'</div>'+
+  '<div class="row knowledge-row">'+x.knowledge.map(function(k){return '<span class="k-tag">#'+esc(k)+'</span>'}).join('')+'</div>'+
+  '<div class="confidence">识别置信度 '+Math.round(x.confidence*100)+'% '+cf+'</div></div>'+
+ '<div class="card"><div class="section-title">原题复现</div>'+
+  (x.image?'<div class="image-wrap" data-act="previewImg" data-target="question"><img class="preview" src="'+x.image+'"><div class="image-hint">点击放大查看拍摄时的原始照片</div></div>':'<div class="empty-mini">录入时未拍摄原题，只有手动输入的题干</div>')+'</div>'+
+ '<div class="card"><div class="section-title row between"><span>解析图</span>'+(x.analysis?'<span class="link" data-act="previewImg" data-target="analysis">放大查看</span>':'')+'</div>'+
+  (x.analysis?'<div class="image-wrap" data-act="previewImg" data-target="analysis"><img class="preview" src="'+x.analysis+'"></div>':'<div class="empty-mini">还没有解析图，可在下方上传答案或讲解照片</div>')+
+  '<div class="re-upload" data-act="uploadAnalysis">＋ 上传 / 更换解析图</div></div>'+
+ '<div class="card"><div class="section-title">编辑内容</div>'+
+  '<div class="form-item"><span class="form-label">题干</span><textarea class="form-input" data-model="d_question">'+esc(x.question)+'</textarea></div>'+
+  '<div class="form-item"><span class="form-label">科目</span><select class="form-input" data-model="d_subject">'+SUBJECTS.map(function(s){return '<option '+(x.subject===s?'selected':'')+'>'+s+'</option>'}).join('')+'</select></div>'+
+  '<div class="form-item"><span class="form-label">题型</span><select class="form-input" data-model="d_qtype">'+QTYPES.map(function(s){return '<option '+(x.qtype===s?'selected':'')+'>'+s+'</option>'}).join('')+'</select></div>'+
+  '<div class="form-item"><span class="form-label">知识点（用逗号分隔）</span><input class="form-input" data-model="d_knowledge" value="'+esc(x.knowledge.join(','))+'"></div>'+
+  '<div class="btn-primary" data-act="saveDetail">保存修改</div></div>'+
+ '<div class="card"><div class="section-title">复习管理</div><div class="row btn-row"><div class="half-btn '+(x.mastery?'btn-primary':'btn-ghost')+'" data-act="toggleMastery">'+(x.mastery?'标记为待复习':'标记为已掌握')+'</div></div>'+
+  '<div class="review-history"><div class="section-title sub">复习记录</div>'+hist+'</div></div>'+
+ '<div class="card btn-danger delete-btn" data-act="deleteMistake">删除这道错题</div>';
+}
+
+function viewReview(){
+ var pending=getM().filter(function(x){return !x.mastery});
+ if(state.study){
+  var q=state.study.queue,i=state.study.i,item=q[i];
+  if(!item)return '<div class="empty"><div class="empty-icon">✅</div><div class="empty-title">复习完成</div></div>';
+  var ans=state.study.show?
+   '<div class="answer"><div class="answer-label">知识点</div><div class="row knowledge-row">'+item.knowledge.map(function(k){return '<span class="k-tag">#'+esc(k)+'</span>'}).join('')+(item.knowledge.length?'':'<span class="light">未标注知识点</span>')+'</div>'+
+    '<div class="answer-label answer-gap">原题照片</div>'+(item.image?'<div class="image-wrap" data-act="previewImg" data-target="question"><img class="preview" src="'+item.image+'"><div class="image-hint">点击放大</div></div>':'<span class="light small">未拍摄原题</span>')+
+    '<div class="answer-label answer-gap">解析图</div>'+(item.analysis?'<div class="image-wrap" data-act="previewImg" data-target="analysis"><img class="preview" src="'+item.analysis+'"><div class="image-hint">点击放大</div></div>':'<span class="light small">还没有解析图</span>')+'</div>':
+   '<div class="think-tip">先在心里回想答案，再点击下方按钮</div>';
+  var btn=state.study.show?'<div class="row btn-row"><div class="half-btn btn-ghost" data-act="markAgain">再复习</div><div class="half-btn btn-primary" data-act="markOk">已掌握</div></div>':
+   '<div class="btn-primary action" data-act="showAnswer">显示答案</div>';
+  return '<div class="study"><div class="progress">第 '+(i+1)+' / '+q.length+' 题</div><div class="card question-card"><div class="row between mb"><span class="tag">'+esc(item.subject)+'</span><span class="tag tag-gray">'+esc(item.qtype)+'</span></div><div class="question">'+esc(item.question)+'</div>'+ans+'</div>'+btn+'<div class="quit" data-act="quitStudy">退出复习</div></div>';
+ }
+ var list=pending.length?pending.map(function(x){return '<div class="card item" data-open="'+x.id+'"><div class="row between"><div class="row"><span class="tag">'+esc(x.subject)+'</span><span class="tag tag-gray">'+esc(x.qtype)+'</span></div><span class="light small">'+(x.knowledge[0]||'')+'</span></div><div class="question ellipsis-2">'+esc(x.question)+'</div></div>'}).join(''):
+  '<div class="empty"><div class="empty-icon">✅</div><div class="empty-title">今天没有待复习的错题</div><div class="empty-desc">所有错题都掌握了，或者还没有录入错题</div></div>';
+ return '<div class="hero"><div class="hero-title">今日复习</div><div class="hero-sub">先回想，再翻看答案，效果更好</div></div>'+
+ '<div class="card summary"><div class="row between"><div><div class="summary-num">'+pending.length+'</div><div class="summary-label">待复习错题</div></div><div class="btn-primary start-btn" data-act="startAll">开始复习</div></div></div>'+
+ '<div class="list">'+list+'</div>';
+}
+
+function viewKnowledge(){
+ var k=getK(),map={};k.forEach(function(x){var s=x.subject||'其他';if(!map[s])map[s]=[];map[s].push(x)});
+ var groups=Object.keys(map).map(function(s){return '<div class="card group"><div class="group-title row between"><span>'+esc(s)+'</span><span class="light small">'+map[s].length+' 个</span></div><div class="tag-list">'+map[s].map(function(x){return '<div class="kp"><span class="kp-name">'+esc(x.name)+'</span><span class="kp-del" data-delkp="'+x.id+'">×</span></div>'}).join('')+'</div></div>'}).join('');
+ var empty=k.length?'':'<div class="empty"><div class="empty-icon">🏷️</div><div class="empty-title">还没有知识点</div><div class="empty-desc">录入错题时 AI 会自动归类知识点，也可以在这里手动添加</div></div>';
+ return '<div class="card add-card"><span class="form-label">手动添加知识点</span><div class="row"><input id="kpName" class="form-input grow" placeholder="知识点名称"><select id="kpSubject" class="form-input" style="width:96px;margin-left:8px">'+SUBJECTS.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select></div><div class="btn-primary add-btn" data-act="addKp">添加</div></div>'+empty+groups;
+}
+
+function viewSettings(){
+ var cfg=getCfg(),s=stats();
+ var lines=Object.keys(s.bySubject).map(function(k){return k+'：'+s.bySubject[k]+' 道'}).join('\n');
+ var sec=[['摄像头','仅在拍照时调用，不后台常开'],['本地存储','只读写应用自身数据目录，不扫描其他文件'],['网络','仅 AI 识别时连接；演示模式完全离线'],['不申请','通讯录、位置、麦克风等无关权限'],['数据去向','历史错题只存本机；只发送当前题目图片用于识别']].map(function(x){return '<div class="security-item"><span class="sec-k">'+x[0]+'</span><span class="sec-v">'+x[1]+'</span></div>'}).join('');
+ return '<div class="card"><div class="group-title">AI 识别设置</div><div class="switch-row"><div class="grow"><div class="switch-label">演示模式</div><div class="switch-desc">开启后使用内置示例识别，不调用接口</div></div><div class="sw '+(cfg.demoMode?'on':'')+'" data-act="toggleDemo"></div></div>'+
+  (cfg.demoMode?'<div class="demo-note">演示模式已开启：拍照后 AI 会返回内置示例结果，适合演示和试用。关闭后可填入自己的 API Key 使用真实识别。</div>':'<div class="demo-note">真实模式：预览外壳不发起网络请求，请在 HBuilderX 真机环境填写 API Key。</div>')+'</div>'+
+ '<div class="card"><div class="group-title">数据管理</div>'+
+  '<div class="menu-row" data-act="exportData"><span class="menu-icon">📤</span><div class="grow"><div class="menu-label">导出数据</div><div class="menu-desc">打包所有错题、知识点和复习记录</div></div><span class="arrow">›</span></div>'+
+  '<div class="menu-row" data-act="importData"><span class="menu-icon">📥</span><div class="grow"><div class="menu-label">导入数据</div><div class="menu-desc">从备份文件恢复数据</div></div><span class="arrow">›</span></div>'+
+  '<div class="menu-row" data-act="showStats"><span class="menu-icon">📊</span><div class="grow"><div class="menu-label">数据统计</div><div class="menu-desc">按科目、掌握情况查看分布</div></div><span class="arrow">›</span></div></div>'+
+ '<div class="card"><div class="group-title">权限与安全说明</div>'+sec+'</div>'+
+ '<div class="footer">错题本 v1.0.0 · 个人标志性成果</div>';
+}
+
+function showImage(src,title){
+ var o=document.getElementById('overlay');
+ o.innerHTML='<div class="mask"><div style="max-width:100%;text-align:center"><div style="color:#fff;font-size:14px;margin-bottom:10px">'+esc(title)+' · 点击关闭</div><img src="'+src+'" style="max-width:100%;max-height:520px;border-radius:10px"></div></div>';
+ o.querySelector('.mask').onclick=function(){o.innerHTML=''}
+}
+function toast(msg){var o=document.getElementById('overlay');o.innerHTML='<div class="toast">'+esc(msg)+'</div>';setTimeout(function(){if(o.querySelector('.toast'))o.innerHTML=''},1500)}
+function modal(opt){var o=document.getElementById('overlay');var input=opt.editable?'<textarea class="modal-input" id="modalInput" placeholder="'+(opt.placeholder||'')+'"></textarea>':'';
+ o.innerHTML='<div class="mask"><div class="modal"><div class="modal-title">'+esc(opt.title)+'</div><div class="modal-content">'+esc(opt.content)+'</div>'+input+'<div class="modal-btns">'+
+ (opt.cancel===false?'':'<div class="m-cancel" data-m="cancel">取消</div>')+'<div class="m-ok '+(opt.danger?'danger':'')+'" data-m="ok">'+(opt.okText||'确定')+'</div></div></div></div>';
+ o.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-m');var val=opt.editable?(document.getElementById('modalInput')||{}).value:null;o.innerHTML='';if(v==='ok'&&opt.onOk)opt.onOk(val)}});
+}
+
+var DEMO=[{question:'已知二次函数 y=x²-4x+3，求它的图像与 x 轴的交点坐标。',subject:'数学',qtype:'解答题',knowledge:['二次函数','函数图像','一元二次方程'],confidence:.94},
+{question:'下列物质中，属于电解质的是（  ） A.蔗糖 B.酒精 C.氯化钠 D.二氧化碳',subject:'化学',qtype:'选择题',knowledge:['电解质','物质分类'],confidence:.89},
+{question:'It is important for us ___ English every day. A. learn B. to learn C. learning',subject:'英语',qtype:'选择题',knowledge:['不定式','固定句型'],confidence:.91}];
+function doRecognize(mode){
+ var d=state.draft;
+ if(!d.image&&!d.question){d.errorMsg='请先拍照或输入题干';render();return}
+ d.errorMsg='';
+ var btn=document.querySelector('[data-act="recognize"]');if(btn)btn.textContent='识别中…';
+ setTimeout(function(){
+  if(mode==='fail'){d.recognized=true;d.needConfirm=true;d.confidence=.3;d.question=d.question||'';d.subject=d.subject||'数学';d.qtype=d.qtype||'解答题';d.errorMsg='没有识别出文字，请换角度再拍一次，或手动输入题干';render();return}
+  var p=mode==='low'?Object.assign({},DEMO[0],{confidence:.62}):DEMO[Math.floor(Math.random()*DEMO.length)];
+  d.question=p.question;d.subject=p.subject;d.qtype=p.qtype;d.knowledgeText=p.knowledge.join(',');d.confidence=p.confidence;
+  d.recognized=true;d.needConfirm=p.confidence<.7;render();
+ },1200);
+}
+function saveMistake(){
+ var d=state.draft,q=d.question.trim();
+ if(!q){d.errorMsg='题干不能为空，请手动输入';render();return}
+ var kn=d.knowledgeText.split(/[,，]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,3);
+ var l=getM(),id=l.length?Math.max.apply(null,l.map(function(x){return x.id}))+1:1;
+ l.unshift({id:id,question:q,subject:d.subject,qtype:d.qtype,knowledge:kn,image:d.image,analysis:d.analysis,confidence:d.confidence,mastery:0,created_at:new Date().toISOString()});
+ setM(l);var kp=getK();kn.forEach(function(k){if(!kp.find(function(x){return x.name===k}))kp.push({id:uid(),name:k,subject:d.subject})});setK(kp);
+ state.draft=null;back();toast('已保存');
+}
+
+document.addEventListener('click',function(e){
+ var j=e.target.closest('[data-jump]');if(j){var p=j.getAttribute('data-jump');if(p==='detail'){var l=getM();push('detail',l.length?l[0].id:null)}else if(p==='add'){state.draft=null;push('add')}else goTab(p);return}
+ var sb=e.target.closest('[data-subject]');if(sb){state.subject=sb.getAttribute('data-subject');render();return}
+ var op=e.target.closest('[data-open]');if(op){push('detail',op.getAttribute('data-open'));return}
+ var dk=e.target.closest('[data-delkp]');if(dk){var id=dk.getAttribute('data-delkp');modal({title:'删除知识点',content:'只删除知识点标签，不影响已录入的错题。确认删除？',onOk:function(){setK(getK().filter(function(x){return String(x.id)!==String(id)}));render();toast('已删除')}});return}
+ var a=e.target.closest('[data-act]');if(a)handleAct(a.getAttribute('data-act'),a.getAttribute('data-target'));
+ var t=e.target.closest('[data-tab]');if(t){goTab(t.getAttribute('data-tab'))}
+});
+function handleAct(act,target){
+ if(act==='back'){back();return}
+ if(act==='clearSearch'){state.keyword='';render();return}
+ if(act==='goAdd'){state.draft=null;push('add');return}
+ if(act==='chooseImage'){
+  if(target==='analysis'&&state.draft){state.draft.analysis=sampleImg('analysis');render();toast('解析图已添加');return}
+  if(state.draft){state.draft.image=sampleImg('question');state.draft.recognized=false;render();toast('原题照片已添加');return}
+  document.getElementById('fileInput').click();return
+ }
+ if(act==='clearImage'){
+  if(target==='analysis'){state.draft.analysis=''}else{state.draft.image='';state.draft.recognized=false}
+  render();return
+ }
+ if(act==='uploadAnalysis'){
+  var id=cur().id,l=getM(),x=l.find(function(v){return String(v.id)===String(id)});
+  if(x){x.analysis=sampleImg('analysis');setM(l);render();toast('解析图已更新')}return
+ }
+ if(act==='previewImg'){
+  var id=cur().id,x=getM().find(function(v){return String(v.id)===String(id)});
+  var src=x?(target==='analysis'?x.analysis:x.image):'';
+  if(src)showImage(src,target==='analysis'?'解析图':'原题照片');return
+ }
+ if(act==='recognize'){doRecognize();return}
+ if(act==='simFail'){doRecognize('fail');return}
+ if(act==='simLow'){doRecognize('low');return}
+ if(act==='clearErr'){state.draft.errorMsg='';render();return}
+ if(act==='saveMistake'){saveMistake();return}
+ if(act==='saveDetail'){
+  var id=cur().id,l=getM(),x=l.find(function(v){return String(v.id)===String(id)});
+  var q=(document.querySelector('[data-model="d_question"]')||{}).value;
+  if(!q||!q.trim()){toast('题干不能为空');return}
+  x.question=q.trim();x.subject=document.querySelector('[data-model="d_subject"]').value;x.qtype=document.querySelector('[data-model="d_qtype"]').value;
+  x.knowledge=document.querySelector('[data-model="d_knowledge"]').value.split(/[,，]/).map(function(v){return v.trim()}).filter(Boolean).slice(0,3);
+  setM(l);render();toast('已保存');return
+ }
+ if(act==='toggleMastery'){
+  var id=cur().id,l=getM(),x=l.find(function(v){return String(v.id)===String(id)});x.mastery=x.mastery?0:1;setM(l);
+  var r=getR();r.unshift({id:uid(),mistake_id:id,result:x.mastery?'已掌握':'再复习',reviewed_at:new Date().toISOString()});setR(r);render();toast(x.mastery?'已标记为掌握':'已放回待复习');return
+ }
+ if(act==='deleteMistake'){
+  var id=cur().id;modal({title:'确认删除',content:'删除后这道错题和它的复习记录都会消失，且无法恢复。',danger:true,okText:'删除',onOk:function(){setM(getM().filter(function(v){return String(v.id)!==String(id)}));setR(getR().filter(function(v){return String(v.mistake_id)!==String(id)}));back();toast('已删除')}});return
+ }
+ if(act==='startAll'){var q=getM().filter(function(x){return !x.mastery});if(!q.length){toast('没有待复习错题');return}state.study={queue:q,i:0,show:false};render();return}
+ if(act==='showAnswer'){state.study.show=true;render();return}
+ if(act==='markAgain'||act==='markOk'){
+  var ok=act==='markOk',it=state.study.queue[state.study.i];var r=getR();r.unshift({id:uid(),mistake_id:it.id,result:ok?'已掌握':'再复习',reviewed_at:new Date().toISOString()});setR(r);
+  if(ok){var l=getM(),x=l.find(function(v){return String(v.id)===String(it.id)});if(x)x.mastery=1;setM(l)}
+  if(state.study.i<state.study.queue.length-1){state.study.i++;state.study.show=false;render()}else{state.study=null;render();toast('复习完成')}return
+ }
+ if(act==='quitStudy'){state.study=null;render();return}
+ if(act==='addKp'){
+  var n=(document.getElementById('kpName')||{}).value,s=document.getElementById('kpSubject').value;
+  if(!n||!n.trim()){toast('请输入知识点名称');return}var kp=getK();if(!kp.find(function(x){return x.name===n.trim()}))kp.unshift({id:uid(),name:n.trim(),subject:s});setK(kp);render();toast('已添加');return
+ }
+ if(act==='toggleDemo'){var c=getCfg();c.demoMode=!c.demoMode;setCfg(c);render();return}
+ if(act==='exportData'){
+  var payload={app:'错题本',version:'1.0.0',exported_at:new Date().toISOString(),mistakes:getM(),knowledge:getK(),reviews:getR()};
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mistakebook-backup.json';a.click();toast('备份已下载');return
+ }
+ if(act==='importData'){
+  modal({title:'导入数据',content:'请将备份文件内容粘贴到下方，导入会覆盖当前所有数据。',editable:true,placeholder:'在此粘贴 JSON 内容',onOk:function(v){try{var p=JSON.parse(v);if(!Array.isArray(p.mistakes))throw 0;setM(p.mistakes);setK(p.knowledge||[]);setR(p.reviews||[]);render();toast('导入成功')}catch(err){toast('JSON 格式不正确')}}});return
+ }
+ if(act==='showStats'){
+  var s=stats(),lines=Object.keys(s.bySubject).map(function(k){return k+'：'+s.bySubject[k]+' 道'}).join('\n');
+  modal({title:'数据统计',content:'总错题 '+s.total+' 道\n已掌握 '+s.mastered+' 道\n待掌握 '+s.pending+' 道\n\n'+lines,cancel:false});return
+ }
+}
+
+document.addEventListener('input',function(e){
+ var el=e.target;
+ if(el.id==='searchInput'){state.keyword=el.value;updateSearch();return}
+ var m=el.getAttribute&&el.getAttribute('data-model');
+ if(m&&state.draft){state.draft[m]=el.value;return}
+});
+document.getElementById('fileInput').addEventListener('change',function(e){
+ var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(ev){state.draft.image=String(ev.target.result);state.draft.recognized=false;render();toast('图片已选择')};rd.readAsDataURL(f);e.target.value='';
+});
+render();
+</script>
+</body>
+</html>
