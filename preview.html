@@ -147,6 +147,15 @@ textarea.form-input{min-height:100px;resize:none;line-height:1.5}
 .empty-mini{font-size:12px;color:var(--text-light);background:#F9FAFB;border-radius:6px;padding:16px;text-align:center;line-height:1.6}
 .re-upload{font-size:13px;color:var(--primary);text-align:center;padding:12px 0 2px;cursor:pointer}
 .answer-gap{margin-top:12px}
+.answer-panel{margin-top:10px}
+.answer-card{padding:14px}
+.answer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.answer-title{font-size:14px;font-weight:600}
+.answer-note{font-size:11px;color:var(--text-light)}
+.open-btn{display:flex;align-items:center;height:48px;padding:0 12px;background:var(--bg-soft,#F7F8FA);border-radius:12px;margin-top:10px}
+.open-icon{font-size:18px;margin-right:10px}
+.open-text{flex:1;font-size:14px;color:var(--text-main)}
+.open-arrow{font-size:20px;color:var(--text-light)}
 .preview{height:150px}
 .sim-btn{font-size:10px;border:1px solid #f0c674;color:#B45309;background:#FEF3C7;padding:3px 8px;border-radius:100px;cursor:pointer}
 </style>
@@ -320,14 +329,15 @@ function viewReview(){
  if(state.study){
   var q=state.study.queue,i=state.study.i,item=q[i];
   if(!item)return '<div class="empty"><div class="empty-icon">✅</div><div class="empty-title">复习完成</div></div>';
+  var tip=state.study.show?'':'<div class="think-tip">先在心里回想答案，想好后再点下方按钮</div>';
   var ans=state.study.show?
-   '<div class="answer"><div class="answer-label">知识点</div><div class="row knowledge-row">'+item.knowledge.map(function(k){return '<span class="k-tag">#'+esc(k)+'</span>'}).join('')+(item.knowledge.length?'':'<span class="light">未标注知识点</span>')+'</div>'+
-    '<div class="answer-label answer-gap">原题照片</div>'+(item.image?'<div class="image-wrap" data-act="previewImg" data-target="question"><img class="preview" src="'+item.image+'"><div class="image-hint">点击放大</div></div>':'<span class="light small">未拍摄原题</span>')+
-    '<div class="answer-label answer-gap">解析图</div>'+(item.analysis?'<div class="image-wrap" data-act="previewImg" data-target="analysis"><img class="preview" src="'+item.analysis+'"><div class="image-hint">点击放大</div></div>':'<span class="light small">还没有解析图</span>')+'</div>':
-   '<div class="think-tip">先在心里回想答案，再点击下方按钮</div>';
-  var btn=state.study.show?'<div class="row btn-row"><div class="half-btn btn-ghost" data-act="markAgain">再复习</div><div class="half-btn btn-primary" data-act="markOk">已掌握</div></div>':
-   '<div class="btn-primary action" data-act="showAnswer">显示答案</div>';
-  return '<div class="study"><div class="progress">第 '+(i+1)+' / '+q.length+' 题</div><div class="card question-card"><div class="row between mb"><span class="tag">'+esc(item.subject)+'</span><span class="tag tag-gray">'+esc(item.qtype)+'</span></div><div class="question">'+esc(item.question)+'</div>'+ans+'</div>'+btn+'<div class="quit" data-act="quitStudy">退出复习</div></div>';
+   '<div class="answer-panel"><div class="card answer-card"><div class="answer-head"><span class="answer-title">答案区</span><span class="answer-note">点击各项打开查看</span></div>'+
+    '<div class="answer-label">知识点</div><div class="row knowledge-row">'+item.knowledge.map(function(k){return '<span class="k-tag">#'+esc(k)+'</span>'}).join('')+(item.knowledge.length?'':'<span class="light">未标注知识点</span>')+'</div>'+
+    '<div class="open-btn" data-act="reviewImg" data-target="question"><span class="open-icon">📷</span><span class="open-text">查看原题照片</span><span class="open-arrow">›</span></div>'+
+    '<div class="open-btn" data-act="reviewImg" data-target="analysis"><span class="open-icon">📝</span><span class="open-text">查看解析图</span><span class="open-arrow">›</span></div></div>'+
+    '<div class="row btn-row"><div class="half-btn btn-ghost" data-act="markAgain">再复习</div><div class="half-btn btn-primary" data-act="markOk">已掌握</div></div></div>':
+   '<div class="btn-primary action" data-act="showAnswer">查看答案</div>';
+  return '<div class="study"><div class="progress">第 '+(i+1)+' / '+q.length+' 题</div><div class="card question-card"><div class="row between mb"><span class="tag">'+esc(item.subject)+'</span><span class="tag tag-gray">'+esc(item.qtype)+'</span></div><div class="question">'+esc(item.question)+'</div>'+tip+'</div>'+ans+'<div class="quit" data-act="quitStudy">退出复习</div></div>';
  }
  var list=pending.length?pending.map(function(x){return '<div class="card item" data-open="'+x.id+'"><div class="row between"><div class="row"><span class="tag">'+esc(x.subject)+'</span><span class="tag tag-gray">'+esc(x.qtype)+'</span></div><span class="light small">'+(x.knowledge[0]||'')+'</span></div><div class="question ellipsis-2">'+esc(x.question)+'</div></div>'}).join(''):
   '<div class="empty"><div class="empty-icon">✅</div><div class="empty-title">今天没有待复习的错题</div><div class="empty-desc">所有错题都掌握了，或者还没有录入错题</div></div>';
@@ -419,10 +429,13 @@ function handleAct(act,target){
   var id=cur().id,l=getM(),x=l.find(function(v){return String(v.id)===String(id)});
   if(x){x.analysis=sampleImg('analysis');setM(l);render();toast('解析图已更新')}return
  }
- if(act==='previewImg'){
-  var id=cur().id,x=getM().find(function(v){return String(v.id)===String(id)});
+ if(act==='previewImg'||act==='reviewImg'){
+  var id=cur().id;
+  if(act==='reviewImg'&&state.study&&state.study.queue[state.study.i])id=state.study.queue[state.study.i].id;
+  var x=getM().find(function(v){return String(v.id)===String(id)});
   var src=x?(target==='analysis'?x.analysis:x.image):'';
-  if(src)showImage(src,target==='analysis'?'解析图':'原题照片');return
+  var label=target==='analysis'?'解析图':'原题照片';
+  if(src)showImage(src,label);else toast('还没有'+label);return
  }
  if(act==='recognize'){doRecognize();return}
  if(act==='simFail'){doRecognize('fail');return}

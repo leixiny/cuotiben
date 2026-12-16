@@ -44,32 +44,36 @@
           <text class="tag tag-gray">{{ currentItem.qtype }}</text>
         </view>
         <view class="question">{{ currentItem.question }}</view>
-        <view v-if="!showAnswer" class="think-tip">先在心里回想答案，再点击下方按钮</view>
-        <view v-else class="answer">
+        <view v-if="!showAnswer" class="think-tip">先在心里回想答案，想好后再点下方按钮</view>
+      </view>
+
+      <view v-if="!showAnswer" class="btn-primary action" @tap="showAnswer = true">查看答案</view>
+      <view v-else class="answer-panel">
+        <view class="card answer-card">
+          <view class="answer-head">
+            <text class="answer-title">答案区</text>
+            <text class="answer-note">点击各项打开查看</text>
+          </view>
           <view class="answer-label">知识点</view>
           <view class="row knowledge-row">
             <text v-for="k in currentItem.knowledge" :key="k" class="k-tag">#{{ k }}</text>
             <text v-if="currentItem.knowledge.length === 0" class="light">未标注知识点</text>
           </view>
-          <view class="answer-label answer-gap">原题照片</view>
-          <view v-if="currentItem.image" class="image-wrap" @tap="preview('question')">
-            <image :src="currentItem.image" mode="aspectFit" class="image" />
-            <view class="image-hint">点击放大</view>
+          <view class="open-btn" @tap="preview('question')">
+            <text class="open-icon">📷</text>
+            <text class="open-text">查看原题照片</text>
+            <text class="open-arrow">›</text>
           </view>
-          <view v-else class="light small">未拍摄原题</view>
-          <view class="answer-label answer-gap">解析图</view>
-          <view v-if="currentItem.analysis" class="image-wrap" @tap="preview('analysis')">
-            <image :src="currentItem.analysis" mode="aspectFit" class="image" />
-            <view class="image-hint">点击放大</view>
+          <view class="open-btn" @tap="preview('analysis')">
+            <text class="open-icon">📝</text>
+            <text class="open-text">查看解析图</text>
+            <text class="open-arrow">›</text>
           </view>
-          <view v-else class="light small">还没有解析图</view>
         </view>
-      </view>
-
-      <view v-if="!showAnswer" class="btn-primary action" @tap="showAnswer = true">显示答案</view>
-      <view v-else class="btn-row">
-        <view class="half-btn btn-ghost" @tap="mark(false)">再复习</view>
-        <view class="half-btn btn-primary" @tap="mark(true)">已掌握</view>
+        <view class="btn-row">
+          <view class="half-btn btn-ghost" @tap="mark(false)">再复习</view>
+          <view class="half-btn btn-primary" @tap="mark(true)">已掌握</view>
+        </view>
       </view>
       <view class="quit" @tap="mode = 'list'">退出复习</view>
     </view>
@@ -135,7 +139,12 @@ export default {
     },
     preview(target) {
       const url = target === 'analysis' ? this.currentItem.analysis : this.currentItem.image
-      if (url) uni.previewImage({ urls: [url] })
+      const label = target === 'analysis' ? '解析图' : '原题照片'
+      if (url) {
+        uni.previewImage({ urls: [url] })
+      } else {
+        uni.showToast({ title: '还没有' + label, icon: 'none' })
+      }
     }
   }
 }
@@ -160,14 +169,18 @@ export default {
 .question-card { min-height: 400rpx; }
 .mb { margin-bottom: 24rpx; }
 .think-tip { font-size: 24rpx; color: $text-light; text-align: center; margin-top: 60rpx; }
-.answer { margin-top: 30rpx; padding-top: 24rpx; border-top: 1rpx solid $border; }
-.answer-label { font-size: 24rpx; color: $text-sub; margin-bottom: 12rpx; }
-.answer-gap { margin-top: 24rpx; }
+.answer-panel { margin-top: 20rpx; }
+.answer-card { padding: 28rpx; }
+.answer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16rpx; border-bottom: 1rpx solid $border; }
+.answer-title { font-size: 28rpx; font-weight: 600; }
+.answer-note { font-size: 22rpx; color: $text-light; }
+.answer-label { font-size: 24rpx; color: $text-sub; margin-top: 24rpx; margin-bottom: 12rpx; }
 .knowledge-row { flex-wrap: wrap; }
 .k-tag { font-size: 24rpx; color: $primary; margin-right: 16rpx; }
-.image-wrap { margin-top: 12rpx; }
-.image { width: 100%; height: 280rpx; background: #F3F4F6; border-radius: 12rpx; }
-.image-hint { font-size: 20rpx; color: $text-light; text-align: center; margin-top: 6rpx; }
+.open-btn { display: flex; align-items: center; height: 96rpx; padding: 0 24rpx; background: #F7F8FA; border-radius: 12rpx; margin-top: 20rpx; }
+.open-icon { font-size: 36rpx; margin-right: 20rpx; }
+.open-text { flex: 1; font-size: 28rpx; color: $text-main; }
+.open-arrow { font-size: 40rpx; color: $text-light; }
 .action { margin-top: 20rpx; }
 .btn-row { display: flex; margin-top: 20rpx; }
 .half-btn { flex: 1; text-align: center; border-radius: 12rpx; height: 88rpx; line-height: 88rpx; font-size: 28rpx; }
