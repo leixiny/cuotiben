@@ -19,9 +19,6 @@
           <text class="light small">{{ item.created_at | date }}</text>
         </view>
         <view class="question">{{ item.question }}</view>
-        <view v-if="item.image" class="image-wrap" @tap="preview">
-          <image :src="item.image" mode="aspectFit" class="image" />
-        </view>
         <view class="row knowledge-row">
           <text v-for="k in item.knowledge" :key="k" class="k-tag">#{{ k }}</text>
         </view>
@@ -29,6 +26,27 @@
           识别置信度 {{ Math.round(item.confidence * 100) }}%
           <text v-if="item.confidence < 0.7" class="confidence-warn">（较低，建议核对）</text>
         </view>
+      </view>
+
+      <view class="card">
+        <view class="section-title">原题复现</view>
+        <view v-if="item.image" class="image-wrap" @tap="previewImage('question')">
+          <image :src="item.image" mode="aspectFit" class="image" />
+          <view class="image-hint">点击放大查看拍摄时的原始照片</view>
+        </view>
+        <view v-else class="empty-mini">录入时未拍摄原题，只有手动输入的题干</view>
+      </view>
+
+      <view class="card">
+        <view class="section-title row between">
+          <text>解析图</text>
+          <text v-if="item.analysis" class="link" @tap="previewImage('analysis')">放大查看</text>
+        </view>
+        <view v-if="item.analysis" class="image-wrap" @tap="previewImage('analysis')">
+          <image :src="item.analysis" mode="aspectFit" class="image" />
+        </view>
+        <view v-else class="empty-mini">还没有解析图，可在编辑区上传答案或讲解照片</view>
+        <view class="re-upload" @tap="uploadAnalysis">＋ 上传 / 更换解析图</view>
       </view>
 
       <view class="card">
@@ -124,7 +142,22 @@ export default {
     },
     onSubject(e) { this.edit.subject = this.subjects[Number(e.detail.value)] },
     onQtype(e) { this.edit.qtype = this.qtypes[Number(e.detail.value)] },
-    preview() { uni.previewImage({ urls: [this.item.image] }) },
+    previewImage(target) {
+      const url = target === 'analysis' ? this.item.analysis : this.item.image
+      if (url) uni.previewImage({ urls: [url] })
+    },
+    uploadAnalysis() {
+      uni.chooseImage({
+        count: 1,
+        sourceType: ['camera', 'album'],
+        success: res => {
+          db.update(this.id, { analysis: res.tempFilePaths[0] }).then(() => {
+            uni.showToast({ title: '解析图已保存', icon: 'success' })
+            this.load()
+          })
+        }
+      })
+    },
     save() {
       if (!this.edit.question.trim()) {
         uni.showToast({ title: '题干不能为空', icon: 'none' })
@@ -175,8 +208,12 @@ export default {
 .page { padding-bottom: 60rpx; }
 .small { font-size: 22rpx; }
 .question { font-size: 32rpx; line-height: 1.7; margin: 28rpx 0; }
-.image-wrap { margin: 20rpx 0; }
+.image-wrap { margin: 20rpx 0; position: relative; }
 .image { width: 100%; height: 400rpx; background: #F3F4F6; border-radius: 12rpx; }
+.image-hint { font-size: 22rpx; color: $text-light; text-align: center; margin-top: 8rpx; }
+.empty-mini { font-size: 24rpx; color: $text-light; background: #F9FAFB; border-radius: 12rpx; padding: 32rpx 24rpx; text-align: center; line-height: 1.6; }
+.re-upload { font-size: 26rpx; color: $primary; text-align: center; padding: 24rpx 0 4rpx; }
+.link { font-size: 24rpx; color: $primary; }
 .knowledge-row { flex-wrap: wrap; }
 .k-tag { font-size: 24rpx; color: $primary; margin-right: 16rpx; }
 .confidence { font-size: 22rpx; color: $text-sub; margin-top: 20rpx; }

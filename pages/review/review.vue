@@ -51,9 +51,18 @@
             <text v-for="k in currentItem.knowledge" :key="k" class="k-tag">#{{ k }}</text>
             <text v-if="currentItem.knowledge.length === 0" class="light">未标注知识点</text>
           </view>
-          <view v-if="currentItem.image" class="image-wrap" @tap="previewAnswer">
+          <view class="answer-label answer-gap">原题照片</view>
+          <view v-if="currentItem.image" class="image-wrap" @tap="preview('question')">
             <image :src="currentItem.image" mode="aspectFit" class="image" />
+            <view class="image-hint">点击放大</view>
           </view>
+          <view v-else class="light small">未拍摄原题</view>
+          <view class="answer-label answer-gap">解析图</view>
+          <view v-if="currentItem.analysis" class="image-wrap" @tap="preview('analysis')">
+            <image :src="currentItem.analysis" mode="aspectFit" class="image" />
+            <view class="image-hint">点击放大</view>
+          </view>
+          <view v-else class="light small">还没有解析图</view>
         </view>
       </view>
 
@@ -124,8 +133,9 @@ export default {
         }
       })
     },
-    previewAnswer() {
-      if (this.currentItem.image) uni.previewImage({ urls: [this.currentItem.image] })
+    preview(target) {
+      const url = target === 'analysis' ? this.currentItem.analysis : this.currentItem.image
+      if (url) uni.previewImage({ urls: [url] })
     }
   }
 }
@@ -152,10 +162,12 @@ export default {
 .think-tip { font-size: 24rpx; color: $text-light; text-align: center; margin-top: 60rpx; }
 .answer { margin-top: 30rpx; padding-top: 24rpx; border-top: 1rpx solid $border; }
 .answer-label { font-size: 24rpx; color: $text-sub; margin-bottom: 12rpx; }
+.answer-gap { margin-top: 24rpx; }
 .knowledge-row { flex-wrap: wrap; }
 .k-tag { font-size: 24rpx; color: $primary; margin-right: 16rpx; }
-.image-wrap { margin-top: 24rpx; }
-.image { width: 100%; height: 360rpx; background: #F3F4F6; border-radius: 12rpx; }
+.image-wrap { margin-top: 12rpx; }
+.image { width: 100%; height: 280rpx; background: #F3F4F6; border-radius: 12rpx; }
+.image-hint { font-size: 20rpx; color: $text-light; text-align: center; margin-top: 6rpx; }
 .action { margin-top: 20rpx; }
 .btn-row { display: flex; margin-top: 20rpx; }
 .half-btn { flex: 1; text-align: center; border-radius: 12rpx; height: 88rpx; line-height: 88rpx; font-size: 28rpx; }

@@ -57,6 +57,7 @@ function initSchema() {
     qtype TEXT,
     knowledge TEXT,
     image TEXT,
+    analysis TEXT,
     confidence REAL DEFAULT 1,
     mastery INTEGER DEFAULT 0,
     created_at TEXT,
@@ -72,6 +73,17 @@ function initSchema() {
     result TEXT,
     reviewed_at TEXT
   )`))
+}
+
+function migrate() {
+  return new Promise(resolve => {
+    plus.sqlite.executeSql({
+      name: DB_NAME,
+      sql: 'ALTER TABLE mistakes ADD COLUMN analysis TEXT',
+      success: () => resolve(),
+      fail: () => resolve()
+    })
+  })
 }
 
 function seed() {
@@ -98,10 +110,10 @@ function webInit() {
   if (!uni.getStorageSync(STORE_KEY)) {
     const now = new Date().toISOString()
     const seeds = [
-      { id: 1, question: '已知函数 f(x)=x²-2x，求 f(x) 在区间 [0,3] 上的最小值。', subject: '数学', qtype: '解答题', knowledge: ['函数', '二次函数', '最值'], image: '', confidence: 0.96, mastery: 0, created_at: now, updated_at: now },
-      { id: 2, question: '下列词语中加点字读音完全正确的一项是（  ）', subject: '语文', qtype: '选择题', knowledge: ['字音', '易错字'], image: '', confidence: 0.92, mastery: 1, created_at: now, updated_at: now },
-      { id: 3, question: '一个物体从静止开始做匀加速直线运动，加速度 a=2m/s²，求 3s 末的速度。', subject: '物理', qtype: '解答题', knowledge: ['运动学', '匀加速'], image: '', confidence: 0.88, mastery: 0, created_at: now, updated_at: now },
-      { id: 4, question: 'She often takes photos. 选出划线部分发音不同的一项。', subject: '英语', qtype: '选择题', knowledge: ['语音', '元音字母'], image: '', confidence: 0.73, mastery: 0, created_at: now, updated_at: now }
+      { id: 1, question: '已知函数 f(x)=x²-2x，求 f(x) 在区间 [0,3] 上的最小值。', subject: '数学', qtype: '解答题', knowledge: ['函数', '二次函数', '最值'], image: '', analysis: '', confidence: 0.96, mastery: 0, created_at: now, updated_at: now },
+      { id: 2, question: '下列词语中加点字读音完全正确的一项是（  ）', subject: '语文', qtype: '选择题', knowledge: ['字音', '易错字'], image: '', analysis: '', confidence: 0.92, mastery: 1, created_at: now, updated_at: now },
+      { id: 3, question: '一个物体从静止开始做匀加速直线运动，加速度 a=2m/s²，求 3s 末的速度。', subject: '物理', qtype: '解答题', knowledge: ['运动学', '匀加速'], image: '', analysis: '', confidence: 0.88, mastery: 0, created_at: now, updated_at: now },
+      { id: 4, question: 'She often takes photos. 选出划线部分发音不同的一项。', subject: '英语', qtype: '选择题', knowledge: ['语音', '元音字母'], image: '', analysis: '', confidence: 0.73, mastery: 0, created_at: now, updated_at: now }
     ]
     uni.setStorageSync(STORE_KEY, seeds)
     uni.setStorageSync(KNOWLEDGE_KEY, [
@@ -129,6 +141,7 @@ function rowToItem(r) {
     qtype: r.qtype || '其他',
     knowledge: r.knowledge ? String(r.knowledge).split(',') : [],
     image: r.image || '',
+    analysis: r.analysis || '',
     confidence: Number(r.confidence || 1),
     mastery: Number(r.mastery || 0),
     created_at: r.created_at,
@@ -146,6 +159,7 @@ const db = {
     }
     dbReady = openDb()
       .then(initSchema)
+      .then(migrate)
       .then(seed)
       .catch(err => {
         console.error('db init failed', err)
@@ -174,6 +188,7 @@ const db = {
       qtype: item.qtype || '其他',
       knowledge: (item.knowledge || []).join(','),
       image: item.image || '',
+      analysis: item.analysis || '',
       confidence: Number(item.confidence || 1),
       mastery: Number(item.mastery || 0),
       created_at: now,
@@ -188,8 +203,8 @@ const db = {
       return Promise.resolve(id)
     }
     return exec(`INSERT INTO mistakes
-      (question,subject,qtype,knowledge,image,confidence,mastery,created_at,updated_at)
-      VALUES (${esc(data.question)},${esc(data.subject)},${esc(data.qtype)},${esc(data.knowledge)},${esc(data.image)},${data.confidence},${data.mastery},${esc(now)},${esc(now)})`)
+      (question,subject,qtype,knowledge,image,analysis,confidence,mastery,created_at,updated_at)
+      VALUES (${esc(data.question)},${esc(data.subject)},${esc(data.qtype)},${esc(data.knowledge)},${esc(data.image)},${esc(data.analysis)},${data.confidence},${data.mastery},${esc(now)},${esc(now)})`)
       .then(() => query('SELECT last_insert_rowid() AS id'))
       .then(res => res[0].id)
   },
@@ -213,6 +228,7 @@ const db = {
     if (patch.qtype !== undefined) fields.push(`qtype=${esc(patch.qtype)}`)
     if (patch.knowledge !== undefined) fields.push(`knowledge=${esc(Array.isArray(patch.knowledge) ? patch.knowledge.join(',') : patch.knowledge)}`)
     if (patch.image !== undefined) fields.push(`image=${esc(patch.image)}`)
+    if (patch.analysis !== undefined) fields.push(`analysis=${esc(patch.analysis)}`)
     if (patch.confidence !== undefined) fields.push(`confidence=${Number(patch.confidence)}`)
     if (patch.mastery !== undefined) fields.push(`mastery=${Number(patch.mastery)}`)
     fields.push(`updated_at=${esc(now)}`)
@@ -303,8 +319,8 @@ const db = {
       let chain = exec('DELETE FROM mistakes').then(() => exec('DELETE FROM reviews'))
       payload.mistakes.forEach(m => {
         chain = chain.then(() => exec(`INSERT INTO mistakes
-          (question,subject,qtype,knowledge,image,confidence,mastery,created_at,updated_at)
-          VALUES (${esc(m.question)},${esc(m.subject)},${esc(m.qtype)},${esc((m.knowledge || []).join(','))},${esc(m.image)},${Number(m.confidence || 1)},${Number(m.mastery || 0)},${esc(m.created_at)},${esc(m.updated_at)})`))
+          (question,subject,qtype,knowledge,image,analysis,confidence,mastery,created_at,updated_at)
+          VALUES (${esc(m.question)},${esc(m.subject)},${esc(m.qtype)},${esc((m.knowledge || []).join(','))},${esc(m.image)},${esc(m.analysis)},${Number(m.confidence || 1)},${Number(m.mastery || 0)},${esc(m.created_at)},${esc(m.updated_at)})`))
       })
       return chain
     })

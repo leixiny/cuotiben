@@ -1,24 +1,40 @@
 <template>
   <view class="page">
     <view class="card">
-      <view class="section-title">1. 拍照或选图</view>
-      <view v-if="!imagePath" class="picker" @tap="chooseImage">
+      <view class="section-title">1. 拍摄原题</view>
+      <view v-if="!imagePath" class="picker" @tap="chooseImage('question')">
         <view class="picker-icon">📷</view>
         <view class="picker-title">点击拍照或从相册选择</view>
-        <view class="picker-desc">只发送题目区域给 AI 识别，图片仅保存在本机</view>
+        <view class="picker-desc">原图会完整保存在本机，之后可在错题里随时复现查看</view>
       </view>
       <view v-else class="preview-wrap">
-        <image :src="imagePath" class="preview" mode="aspectFit" @tap="previewImage" />
+        <image :src="imagePath" class="preview" mode="aspectFit" @tap="previewImage('question')" />
         <view class="preview-actions">
-          <text class="link" @tap="chooseImage">重新选择</text>
-          <text class="link danger" @tap="clearImage">删除图片</text>
+          <text class="link" @tap="chooseImage('question')">重新拍摄</text>
+          <text class="link danger" @tap="clearImage('question')">删除原题</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">2. 上传解析图（可选）</view>
+      <view v-if="!analysisPath" class="picker picker-analysis" @tap="chooseImage('analysis')">
+        <view class="picker-icon">📝</view>
+        <view class="picker-title">拍照上传答案或讲解</view>
+        <view class="picker-desc">拍下标准答案、老师板书或解题过程，复习时可查看</view>
+      </view>
+      <view v-else class="preview-wrap">
+        <image :src="analysisPath" class="preview" mode="aspectFit" @tap="previewImage('analysis')" />
+        <view class="preview-actions">
+          <text class="link" @tap="chooseImage('analysis')">重新选择</text>
+          <text class="link danger" @tap="clearImage('analysis')">删除解析图</text>
         </view>
       </view>
     </view>
 
     <view class="card">
       <view class="section-title row between">
-        <text>2. AI 识别结果</text>
+        <text>3. AI 识别结果</text>
         <text v-if="ai.isDemo()" class="demo-badge">演示模式</text>
       </view>
 
@@ -79,6 +95,7 @@ export default {
     return {
       imagePath: '',
       imageBase64: '',
+      analysisPath: '',
       question: '',
       subject: '数学',
       qtype: '解答题',
@@ -97,15 +114,19 @@ export default {
     qtypeIndex() { return this.qtypes.indexOf(this.qtype) }
   },
   methods: {
-    chooseImage() {
+    chooseImage(target) {
       uni.chooseImage({
         count: 1,
         sourceType: ['camera', 'album'],
         success: res => {
-          this.imagePath = res.tempFilePaths[0]
-          this.recognized = false
-          this.errorMsg = ''
-          this.readBase64(this.imagePath)
+          if (target === 'analysis') {
+            this.analysisPath = res.tempFilePaths[0]
+          } else {
+            this.imagePath = res.tempFilePaths[0]
+            this.recognized = false
+            this.errorMsg = ''
+            this.readBase64(this.imagePath)
+          }
         }
       })
     },
@@ -133,13 +154,18 @@ export default {
       }).catch(() => {})
       // #endif
     },
-    previewImage() {
-      uni.previewImage({ urls: [this.imagePath] })
+    previewImage(target) {
+      const url = target === 'analysis' ? this.analysisPath : this.imagePath
+      if (url) uni.previewImage({ urls: [url] })
     },
-    clearImage() {
-      this.imagePath = ''
-      this.imageBase64 = ''
-      this.recognized = false
+    clearImage(target) {
+      if (target === 'analysis') {
+        this.analysisPath = ''
+      } else {
+        this.imagePath = ''
+        this.imageBase64 = ''
+        this.recognized = false
+      }
     },
     onSubject(e) {
       this.subject = this.subjects[Number(e.detail.value)]
@@ -193,6 +219,7 @@ export default {
         qtype: this.qtype,
         knowledge,
         image: this.imagePath || '',
+        analysis: this.analysisPath || '',
         confidence: this.confidence
       }).then(() => {
         knowledge.forEach(k => db.addKnowledge(k, this.subject))
@@ -212,6 +239,7 @@ export default {
   border: 2rpx dashed #C7D2FE; border-radius: 16rpx;
   padding: 60rpx 30rpx; text-align: center; background: $primary-light;
 }
+.picker-analysis { padding: 40rpx 30rpx; border-color: #C7D2FE; }
 .picker-icon { font-size: 80rpx; }
 .picker-title { font-size: 28rpx; color: $primary; margin-top: 16rpx; }
 .picker-desc { font-size: 22rpx; color: $text-sub; margin-top: 12rpx; line-height: 1.5; }
