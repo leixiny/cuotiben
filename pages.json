@@ -8,8 +8,8 @@
       "path": "pages/index/index",
       "style": {
         "navigationBarTitleText": "错题本",
-        "navigationBarBackgroundColor": "#4A6CF7",
-        "navigationBarTextStyle": "white",
+        "navigationBarBackgroundColor": "#FFFCF8",
+        "navigationBarTextStyle": "black",
         "enablePullDownRefresh": false
       }
     },
@@ -17,62 +17,90 @@
       "path": "pages/add/add",
       "style": {
         "navigationBarTitleText": "录入错题",
-        "navigationBarBackgroundColor": "#4A6CF7",
-        "navigationBarTextStyle": "white"
+        "navigationBarBackgroundColor": "#FFFCF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/crop/crop",
+      "style": {
+        "navigationBarTitleText": "裁剪题目区域",
+        "navigationBarBackgroundColor": "#FFFCF8",
+        "navigationBarTextStyle": "black"
       }
     },
     {
       "path": "pages/detail/detail",
       "style": {
         "navigationBarTitleText": "错题详情",
-        "navigationBarBackgroundColor": "#4A6CF7",
-        "navigationBarTextStyle": "white"
+        "navigationBarBackgroundColor": "#FFFCF8",
+        "navigationBarTextStyle": "black"
       }
     },
     {
       "path": "pages/knowledge/knowledge",
       "style": {
         "navigationBarTitleText": "知识点",
-        "navigationBarBackgroundColor": "#4A6CF7",
-        "navigationBarTextStyle": "white"
+        "navigationBarBackgroundColor": "#FFFCF8",
+        "navigationBarTextStyle": "black"
       }
     },
     {
       "path": "pages/review/review",
       "style": {
         "navigationBarTitleText": "复习计划",
-        "navigationBarBackgroundColor": "#4A6CF7",
-        "navigationBarTextStyle": "white"
+        "navigationBarBackgroundColor": "#FFFCF8",
+        "navigationBarTextStyle": "black"
       }
     },
     {
       "path": "pages/settings/settings",
       "style": {
         "navigationBarTitleText": "设置",
-        "navigationBarBackgroundColor": "#4A6CF7",
-        "navigationBarTextStyle": "white"
+        "navigationBarBackgroundColor": "#FFFCF8",
+        "navigationBarTextStyle": "black"
       }
     }
   ],
   "globalStyle": {
-    "navigationBarTextStyle": "white",
+    "navigationBarTextStyle": "black",
     "navigationBarTitleText": "错题本",
-    "navigationBarBackgroundColor": "#4A6CF7",
-    "backgroundColor": "#F5F7FA",
+    "navigationBarBackgroundColor": "#FFFCF8",
+    "backgroundColor": "#FAF6F0",
     "app-plus": {
-      "background": "#F5F7FA"
+      "background": "#FAF6F0"
     }
   },
   "tabBar": {
-    "color": "#9AA4B2",
-    "selectedColor": "#4A6CF7",
-    "backgroundColor": "#FFFFFF",
-    "borderStyle": "black",
+    "color": "#9A918A",
+    "selectedColor": "#B87F6C",
+    "backgroundColor": "#FFFCF8",
+    "borderStyle": "white",
     "list": [
-      { "pagePath": "pages/index/index", "text": "错题" },
-      { "pagePath": "pages/review/review", "text": "复习" },
-      { "pagePath": "pages/knowledge/knowledge", "text": "知识点" },
-      { "pagePath": "pages/settings/settings", "text": "设置" }
+      {
+        "pagePath": "pages/index/index",
+        "text": "错题",
+        "iconPath": "static/tab/tab-book-normal.png",
+        "selectedIconPath": "static/tab/tab-book-active.png"
+      },
+      {
+        "pagePath": "pages/review/review",
+        "text": "复习",
+        "iconPath": "static/tab/tab-review-normal.png",
+        "selectedIconPath": "static/tab/tab-review-active.png"
+      },
+      {
+        "pagePath": "pages/knowledge/knowledge",
+        "text": "知识点",
+        "iconPath": "static/tab/tab-knowledge-normal.png",
+        "selectedIconPath": "static/tab/tab-knowledge-active.png"
+      },
+      {
+        "pagePath": "pages/settings/settings",
+        "text": "设置",
+        "iconPath": "static/tab/tab-settings-normal.png",
+        "selectedIconPath": "static/tab/tab-settings-active.png"
+      }
     ]
   }
 }

@@ -51,9 +51,11 @@
       <view v-else class="answer-panel">
         <view class="card answer-card">
           <view class="answer-head">
-            <text class="answer-title">答案区</text>
-            <text class="answer-note">点击各项打开查看</text>
+            <text class="answer-title">最终答案</text>
           </view>
+          <view class="final-answer">{{ currentItem.answer || '还没有填写最终答案' }}</view>
+          <view class="answer-label">参考解析</view>
+          <view class="explanation-box">{{ currentItem.explanation || '还没有解析，可在错题详情里补充或修改' }}</view>
           <view class="answer-label">知识点</view>
           <view class="row knowledge-row">
             <text v-for="k in currentItem.knowledge" :key="k" class="k-tag">#{{ k }}</text>
@@ -70,9 +72,19 @@
             <text class="open-arrow">›</text>
           </view>
         </view>
-        <view class="btn-row">
-          <view class="half-btn btn-ghost" @tap="mark(false)">再复习</view>
-          <view class="half-btn btn-primary" @tap="mark(true)">已掌握</view>
+        <view class="grade-row">
+          <view class="grade-btn grade-red" @tap="mark('未掌握')">
+            <text class="grade-ic">✕</text>
+            <text>未掌握</text>
+          </view>
+          <view class="grade-btn grade-yellow" @tap="mark('模糊')">
+            <text class="grade-ic">～</text>
+            <text>模糊</text>
+          </view>
+          <view class="grade-btn grade-green" @tap="mark('已掌握')">
+            <text class="grade-ic">✓</text>
+            <text>已掌握</text>
+          </view>
         </view>
       </view>
       <view class="quit" @tap="mode = 'list'">退出复习</view>
@@ -122,9 +134,10 @@ export default {
       this.showAnswer = false
       this.mode = 'study'
     },
-    mark(mastered) {
+    mark(result) {
       const item = this.currentItem
-      db.addReview(item.id, mastered ? '已掌握' : '再复习').then(() => {
+      const mastered = result === '已掌握'
+      db.addReview(item.id, result).then(() => {
         if (mastered) return db.update(item.id, { mastery: 1 })
       }).then(() => {
         if (this.current < this.queue.length - 1) {
@@ -166,7 +179,7 @@ export default {
 .small { font-size: 22rpx; }
 .study { padding: 30rpx 24rpx; }
 .progress { text-align: center; color: $text-sub; font-size: 26rpx; margin-bottom: 20rpx; }
-.question-card { min-height: 400rpx; }
+.question-card { min-height: 200rpx; }
 .mb { margin-bottom: 24rpx; }
 .think-tip { font-size: 24rpx; color: $text-light; text-align: center; margin-top: 60rpx; }
 .answer-panel { margin-top: 20rpx; }
@@ -174,16 +187,21 @@ export default {
 .answer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16rpx; border-bottom: 1rpx solid $border; }
 .answer-title { font-size: 28rpx; font-weight: 600; }
 .answer-note { font-size: 22rpx; color: $text-light; }
+.final-answer { font-size: 32rpx; font-weight: 600; line-height: 1.5; color: $primary-deep; margin-top: 16rpx; padding: 20rpx 24rpx; background: $primary-light; border-radius: 14rpx; }
+.explanation-box { font-size: 26rpx; line-height: 1.7; color: $text-main; background: #FFF9F2; border-radius: 12rpx; padding: 18rpx 20rpx; }
 .answer-label { font-size: 24rpx; color: $text-sub; margin-top: 24rpx; margin-bottom: 12rpx; }
 .knowledge-row { flex-wrap: wrap; }
 .k-tag { font-size: 24rpx; color: $primary; margin-right: 16rpx; }
-.open-btn { display: flex; align-items: center; height: 96rpx; padding: 0 24rpx; background: #F7F8FA; border-radius: 12rpx; margin-top: 20rpx; }
+.open-btn { display: flex; align-items: center; height: 96rpx; padding: 0 24rpx; background: #F8F2EB; border-radius: 12rpx; margin-top: 20rpx; }
 .open-icon { font-size: 36rpx; margin-right: 20rpx; }
 .open-text { flex: 1; font-size: 28rpx; color: $text-main; }
 .open-arrow { font-size: 40rpx; color: $text-light; }
 .action { margin-top: 20rpx; }
-.btn-row { display: flex; margin-top: 20rpx; }
-.half-btn { flex: 1; text-align: center; border-radius: 12rpx; height: 88rpx; line-height: 88rpx; font-size: 28rpx; }
-.half-btn:first-child { margin-right: 20rpx; }
+.grade-row { display: flex; margin-top: 24rpx; gap: 16rpx; }
+.grade-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 120rpx; border-radius: 16rpx; font-size: 26rpx; font-weight: 500; }
+.grade-ic { font-size: 36rpx; line-height: 1; margin-bottom: 8rpx; }
+.grade-red { background: #FAEAE5; color: $danger; }
+.grade-yellow { background: #FBF1DE; color: #A97C37; }
+.grade-green { background: #E7EFE9; color: $success; }
 .quit { text-align: center; color: $text-light; font-size: 24rpx; margin-top: 30rpx; }
 </style>

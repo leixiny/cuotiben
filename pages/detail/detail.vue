@@ -16,7 +16,7 @@
             <text v-if="item.mastery" class="tag tag-green">已掌握</text>
             <text v-else class="tag tag-orange">待复习</text>
           </view>
-          <text class="light small">{{ item.created_at | date }}</text>
+          <text class="light small">录入 {{ item.entry_date || shortDate(item.created_at) }}</text>
         </view>
         <view class="question">{{ item.question }}</view>
         <view class="row knowledge-row">
@@ -50,7 +50,13 @@
       </view>
 
       <view class="card">
-        <view class="section-title">编辑内容</view>
+        <view class="section-title">参考解析（文字）</view>
+        <view class="explanation-box">{{ item.explanation || '还没有文字解析，可在下方编辑补充' }}</view>
+        <view v-if="item.explanation" class="ai-note">解析由 AI 生成或手动编辑，请核对后再用于复习</view>
+      </view>
+
+      <view class="card">
+        <view class="section-title">编辑内容（识别结果都可修正）</view>
         <view class="form-item">
           <text class="form-label">题干</text>
           <textarea class="form-input form-textarea" v-model="edit.question" />
@@ -70,6 +76,20 @@
         <view class="form-item">
           <text class="form-label">知识点（用逗号分隔）</text>
           <input class="form-input" v-model="edit.knowledgeText" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">录入日期</text>
+          <picker mode="date" :value="edit.entryDate" @change="onDate">
+            <view class="form-input">{{ edit.entryDate }}</view>
+          </picker>
+        </view>
+        <view class="form-item">
+          <text class="form-label">最终答案（复习时直接显示）</text>
+          <input class="form-input" v-model="edit.answer" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">参考解析（文字，可修改）</text>
+          <textarea class="form-input form-textarea" v-model="edit.explanation" placeholder="解题步骤讲解" />
         </view>
         <view class="btn-primary" @tap="save">保存修改</view>
       </view>
@@ -107,7 +127,7 @@ export default {
       id: null,
       item: null,
       reviews: [],
-      edit: { question: '', subject: '数学', qtype: '解答题', knowledgeText: '' },
+      edit: { question: '', subject: '数学', qtype: '解答题', knowledgeText: '', entryDate: '', answer: '', explanation: '' },
       subjects: ai.SUBJECTS,
       qtypes: ai.QTYPES
     }
@@ -126,6 +146,9 @@ export default {
     this.load()
   },
   methods: {
+    shortDate(s) {
+      return s ? String(s).slice(0, 10) : ''
+    },
     load() {
       db.init().then(() => Promise.all([db.byId(this.id), db.reviewList()])).then(([item, reviews]) => {
         this.item = item
@@ -135,13 +158,17 @@ export default {
             question: item.question,
             subject: item.subject,
             qtype: item.qtype,
-            knowledgeText: item.knowledge.join(',')
+            knowledgeText: item.knowledge.join(','),
+            entryDate: item.entry_date || this.shortDate(item.created_at),
+            answer: item.answer || '',
+            explanation: item.explanation || ''
           }
         }
       })
     },
     onSubject(e) { this.edit.subject = this.subjects[Number(e.detail.value)] },
     onQtype(e) { this.edit.qtype = this.qtypes[Number(e.detail.value)] },
+    onDate(e) { this.edit.entryDate = e.detail.value },
     previewImage(target) {
       const url = target === 'analysis' ? this.item.analysis : this.item.image
       if (url) uni.previewImage({ urls: [url] })
@@ -168,7 +195,10 @@ export default {
         question: this.edit.question,
         subject: this.edit.subject,
         qtype: this.edit.qtype,
-        knowledge
+        knowledge,
+        entry_date: this.edit.entryDate,
+        answer: this.edit.answer,
+        explanation: this.edit.explanation
       }).then(() => {
         uni.showToast({ title: '已保存', icon: 'success' })
         this.load()
@@ -189,7 +219,7 @@ export default {
       uni.showModal({
         title: '确认删除',
         content: '删除后这道错题和它的复习记录都会消失，且无法恢复。',
-        confirmColor: '#EF4444',
+        confirmColor: '#DE6B5B',
         success: res => {
           if (res.confirm) {
             db.remove(this.id).then(() => {
@@ -209,10 +239,12 @@ export default {
 .small { font-size: 22rpx; }
 .question { font-size: 32rpx; line-height: 1.7; margin: 28rpx 0; }
 .image-wrap { margin: 20rpx 0; position: relative; }
-.image { width: 100%; height: 400rpx; background: #F3F4F6; border-radius: 12rpx; }
+.image { width: 100%; height: 400rpx; background: #F3ECE3; border-radius: 12rpx; }
 .image-hint { font-size: 22rpx; color: $text-light; text-align: center; margin-top: 8rpx; }
-.empty-mini { font-size: 24rpx; color: $text-light; background: #F9FAFB; border-radius: 12rpx; padding: 32rpx 24rpx; text-align: center; line-height: 1.6; }
+.empty-mini { font-size: 24rpx; color: $text-light; background: #FFF9F2; border-radius: 12rpx; padding: 32rpx 24rpx; text-align: center; line-height: 1.6; }
 .re-upload { font-size: 26rpx; color: $primary; text-align: center; padding: 24rpx 0 4rpx; }
+.explanation-box { font-size: 26rpx; line-height: 1.7; color: $text-main; background: #FFF9F2; border-radius: 12rpx; padding: 20rpx; }
+.ai-note { font-size: 21rpx; color: $text-light; margin-top: 10rpx; line-height: 1.5; }
 .link { font-size: 24rpx; color: $primary; }
 .knowledge-row { flex-wrap: wrap; }
 .k-tag { font-size: 24rpx; color: $primary; margin-right: 16rpx; }

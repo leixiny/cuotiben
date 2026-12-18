@@ -5,9 +5,9 @@
       <view class="switch-row">
         <view class="grow">
           <view class="switch-label">演示模式</view>
-          <view class="switch-desc">开启后使用内置示例识别，不调用接口</view>
+          <view class="switch-desc">开启后不调用接口，识别改为手动填写，不会生成无关样题</view>
         </view>
-        <switch :checked="cfg.demoMode" @change="onDemo" color="#4A6CF7" />
+        <switch :checked="cfg.demoMode" @change="onDemo" color="#B87F6C" />
       </view>
 
       <view v-if="!cfg.demoMode">
@@ -32,7 +32,7 @@
         <view class="btn-primary save-btn" @tap="saveConfig">保存设置</view>
       </view>
       <view v-else class="demo-note">
-        演示模式已开启：拍照后 AI 会返回内置示例结果，适合演示和试用。关闭后可填入自己的 API Key 使用真实识别。
+        演示模式已开启：拍照后不会调用识别接口，点「手动填写」自行录入题干、科目等信息，不会出现与照片无关的题目。关闭后可填入自己的 API Key 使用真实识别。
       </view>
     </view>
 

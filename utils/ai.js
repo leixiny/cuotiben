@@ -3,15 +3,18 @@ import config from './config.js'
 const SUBJECTS = ['数学', '物理', '化学', '英语', '语文', '生物', '历史', '地理', '政治', '其他']
 const QTYPES = ['选择题', '填空题', '解答题', '判断题', '实验题', '其他']
 
-const SYSTEM_PROMPT = `你是错题整理助手。识别图片中的题目，只输出一个JSON对象，不要输出任何解释文字，格式为：
-{"question":"题目文字的完整转写","subject":"数学","qtype":"选择题","knowledge":["知识点1","知识点2"],"confidence":0.9,"status":"success"}
+const SYSTEM_PROMPT = `你是错题整理助手。用户上传的是已经裁剪好的单道题图片，图片中原则上只有这一道题。只输出一个JSON对象，不要输出任何解释文字，格式为：
+{"question":"题目文字的完整转写","subject":"数学","qtype":"选择题","knowledge":["知识点1","知识点2"],"answer":"最终答案","explanation":"参考解析","confidence":0.9,"status":"success"}
 规则：
-1. subject 只能从这些值中选一个：数学、物理、化学、英语、语文、生物、历史、地理、政治、其他。
-2. qtype 只能从这些值中选一个：选择题、填空题、解答题、判断题、实验题、其他。
-3. knowledge 是不超过3个的知识点短语数组。
-4. confidence 是0到1之间的数字，表示你对识别结果的把握程度。图片模糊或无法辨认时给低于0.7的值。
-5. status 为 success 或 failed。完全无法辨认时 status 给 failed，confidence 给低值，question 填空字符串。
-6. 不要编造题目内容。`
+1. 只转写图片中这一道题的题干，不要读取页面上其他题目的内容，不要把相邻题目混进来。如果图片里明显有多道题且无法判断哪一道是目标题，status 给 failed。
+2. subject 只能从这些值中选一个：数学、物理、化学、英语、语文、生物、历史、地理、政治、其他。无法判断时选"其他"，不要猜测。
+3. qtype 只能从这些值中选一个：选择题、填空题、解答题、判断题、实验题、其他。无法判断时选"其他"。
+4. knowledge 是不超过3个的知识点短语数组，必须从题干实际涉及的内容归纳，不要写与题目无关的知识点。
+5. answer 是这道题的最终答案（如选项字母、填空内容或简短结论），不超过30字；图片里没有答案时填空字符串，不要编造答案。
+6. explanation 是这道题的解题过程讲解，用简短的中文说明关键步骤和用到的公式/知识点，不超过200字。如果用户拍的是标准答案图片，就按图片内容转写；如果图片里没有解析过程，就根据你的推理给出参考步骤，但你可能在计算上出错，所以要在开头加上"参考解析（AI 生成，请核对）："。
+7. confidence 是0到1之间的数字，表示你对识别结果的把握程度。图片模糊、题干不完整、看不清科目或出现多道题时给低于0.7的值。
+8. status 为 success 或 failed。完全无法辨认或无法确认唯一题目时 status 给 failed，confidence 给低值，question 填空字符串。
+9. 绝对不要编造题目内容、答案或知识点。看不清就留空并降低 confidence。`
 
 function extractJson(text) {
   if (!text) return null
@@ -40,22 +43,23 @@ function normalize(raw) {
     subject,
     qtype,
     knowledge,
+    answer: String(raw.answer || '').trim().slice(0, 200),
+    explanation: String(raw.explanation || '').trim().slice(0, 500),
     confidence,
     status
   }
 }
 
-function demoRecognize() {
-  return new Promise(resolve => {
-    setTimeout(() => {
-      const samples = [
-        { question: '已知二次函数 y=x²-4x+3，求它的图像与 x 轴的交点坐标。', subject: '数学', qtype: '解答题', knowledge: ['二次函数', '函数图像', '一元二次方程'], confidence: 0.94 },
-        { question: '下列物质中，属于电解质的是（  ） A.蔗糖 B.酒精 C.氯化钠 D.二氧化碳', subject: '化学', qtype: '选择题', knowledge: ['电解质', '物质分类'], confidence: 0.89 },
-        { question: 'It is important for us ___ English every day. A. learn B. to learn C. learning', subject: '英语', qtype: '选择题', knowledge: ['不定式', '固定句型'], confidence: 0.91 }
-      ]
-      const pick = samples[Math.floor(Math.random() * samples.length)]
-      resolve(normalize(Object.assign({ status: 'success' }, pick)))
-    }, 1200)
+function demoResult(questionText) {
+  return normalize({
+    question: questionText || '',
+    subject: '其他',
+    qtype: '其他',
+    knowledge: [],
+    answer: '',
+    explanation: '',
+    confidence: 0,
+    status: 'failed'
   })
 }
 
@@ -68,8 +72,8 @@ function buildMessages(imageBase64, questionText) {
     })
   }
   const text = questionText
-    ? `请识别并整理这道题。如果用户补充的文字与图片冲突，以图片为准。补充文字：${questionText}`
-    : '请识别并整理图片中的这道题。'
+    ? `请只识别并整理图片中这一道题。如果用户补充的文字与图片冲突，以图片为准，不要把补充文字当成另一道题。补充文字：${questionText}`
+    : '请只识别并整理图片中这一道题，忽略图片里其他内容。'
   userContent.push({ type: 'text', text })
   return [
     { role: 'system', content: SYSTEM_PROMPT },
@@ -125,25 +129,16 @@ const ai = {
   recognize(imageBase64, questionText) {
     const cfg = config.get()
     if (cfg.demoMode || !cfg.apiKey || !cfg.endpoint) {
-      return demoRecognize()
+      return Promise.resolve(demoResult(questionText))
     }
     const messages = buildMessages(imageBase64, questionText)
-    return request(cfg, messages).catch(err => {
-      return normalize({
-        question: questionText || '',
-        subject: '其他',
-        qtype: '其他',
-        knowledge: [],
-        confidence: 0.3,
-        status: 'failed'
-      })
-    })
+    return request(cfg, messages).catch(() => Promise.resolve(demoResult(questionText)))
   },
 
   recognizeWithError(imageBase64, questionText) {
     const cfg = config.get()
     if (cfg.demoMode || !cfg.apiKey || !cfg.endpoint) {
-      return demoRecognize()
+      return Promise.resolve(demoResult(questionText))
     }
     return request(cfg, buildMessages(imageBase64, questionText))
   },
