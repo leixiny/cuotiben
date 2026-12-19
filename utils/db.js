@@ -59,6 +59,17 @@ function esc(v) {
   return "'" + String(v).replace(/'/g, "''") + "'"
 }
 
+function parseCauses(v) {
+  if (!v) return []
+  if (Array.isArray(v)) return v
+  try {
+    const parsed = JSON.parse(v)
+    return Array.isArray(parsed) ? parsed : []
+  } catch (e) {
+    return []
+  }
+}
+
 function initSchema() {
   return exec(`CREATE TABLE IF NOT EXISTS mistakes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,6 +81,7 @@ function initSchema() {
     analysis TEXT,
     answer TEXT,
     explanation TEXT,
+    causes TEXT,
     entry_date TEXT,
     confidence REAL DEFAULT 1,
     mastery INTEGER DEFAULT 0,
@@ -117,6 +129,13 @@ function migrate() {
       success: () => resolve(),
       fail: () => resolve()
     })
+  })).then(() => new Promise(resolve => {
+    plus.sqlite.executeSql({
+      name: DB_NAME,
+      sql: 'ALTER TABLE mistakes ADD COLUMN causes TEXT',
+      success: () => resolve(),
+      fail: () => resolve()
+    })
   })).then(() => exec("UPDATE mistakes SET entry_date = substr(created_at, 1, 10) WHERE entry_date IS NULL OR entry_date = ''"))
 }
 
@@ -125,16 +144,16 @@ function seed() {
     if (res && res[0] && res[0].c > 0) return
     const now = new Date().toISOString()
     const seeds = [
-      ['已知函数 f(x)=x²-2x，求 f(x) 在区间 [0,3] 上的最小值。', '数学', '解答题', '函数,二次函数,最值', 0.96, 0, '最小值为 -1（当 x=1 时取得）', '配方得 f(x)=(x-1)²-1。抛物线开口向上，顶点 x=1 在区间 [0,3] 内，此时取最小值 -1。', daysAgo(0)],
-      ['下列词语中加点字读音完全正确的一项是（  ）', '语文', '选择题', '字音,易错字', 0.92, 1, 'C', '逐项核对加点字读音，注意多音字在具体语境中的读音，易错项常为形近字误读。', daysAgo(1)],
-      ['一个物体从静止开始做匀加速直线运动，加速度 a=2m/s²，求 3s 末的速度。', '物理', '解答题', '运动学,匀加速', 0.88, 0, 'v = at = 6 m/s', '由匀加速直线运动速度公式 v=v₀+at，初速度 v₀=0，代入 a=2m/s²、t=3s，得 v=6m/s。', daysAgo(3)],
-      [' Ian 喜欢 photography，他 often takes photos。选出划线部分发音不同的一项。', '英语', '选择题', '语音,元音字母', 0.73, 0, 'B', '比较各选项划线部分的元音发音，photography 与 photos 中字母组合发音不同，注意词性变化引起的读音差异。', daysAgo(5)]
+      ['已知函数 f(x)=x²-2x，求 f(x) 在区间 [0,3] 上的最小值。', '高等数学', '解答题', '函数,二次函数,最值', 0.96, 0, '最小值为 -1（当 x=1 时取得）', '配方得 f(x)=(x-1)²-1。抛物线开口向上，顶点 x=1 在区间 [0,3] 内，此时取最小值 -1。', daysAgo(0), [{ id: 1, type: '概念不清', content: '开始时没注意区间限制，直接把顶点当全局最小值，忽略了要先判断顶点是否在区间内。', created_at: now }]],
+      ['一棵二叉树的前序遍历为 ABC，中序遍历为 BAC，写出它的后序遍历。', '数据结构', '解答题', '二叉树,遍历', 0.92, 1, 'BCA', '由前序遍历可知根结点为 A；中序遍历 BAC 中 A 左边是 B、右边是 C，因此后序遍历为先左子树 B、再右子树 C、最后根结点 A，即 BCA。', daysAgo(1), [{ id: 1, type: '思路卡壳', content: '一开始混淆了前序和中序的定位作用，应先用前序确定根，再用中序划分左右子树。', created_at: now }]],
+      ['设二阶矩阵 A = [[1,2],[3,4]]，求行列式 |A|。', '线性代数', '解答题', '矩阵,行列式', 0.88, 0, '-2', '二阶行列式按 ad-bc 计算，1×4-2×3=4-6=-2。', daysAgo(3)],
+      ['Ian 喜欢 photography，他 often takes photos。选出划线部分发音不同的一项。', '大学英语', '选择题', '语音,元音字母', 0.73, 0, 'B', '比较各选项划线部分的元音发音，photography 与 photos 中字母组合发音不同，注意词性变化引起的读音差异。', daysAgo(5)]
     ]
     let chain = Promise.resolve()
     seeds.forEach(s => {
       chain = chain.then(() => exec(`INSERT INTO mistakes
-        (question,subject,qtype,knowledge,answer,explanation,entry_date,confidence,mastery,created_at,updated_at)
-        VALUES (${esc(s[0])},${esc(s[1])},${esc(s[2])},${esc(s[3])},${esc(s[6])},${esc(s[7])},${esc(s[8])},${s[4]},${s[5]},${esc(now)},${esc(now)})`))
+        (question,subject,qtype,knowledge,answer,explanation,causes,entry_date,confidence,mastery,created_at,updated_at)
+        VALUES (${esc(s[0])},${esc(s[1])},${esc(s[2])},${esc(s[3])},${esc(s[6])},${esc(s[7])},${esc(JSON.stringify(s[9] || []))},${esc(s[8])},${s[4]},${s[5]},${esc(now)},${esc(now)})`))
     })
     return chain
   })
@@ -144,16 +163,16 @@ function webInit() {
   if (!uni.getStorageSync(STORE_KEY)) {
     const now = new Date().toISOString()
     const seeds = [
-      { id: 1, question: '已知函数 f(x)=x²-2x，求 f(x) 在区间 [0,3] 上的最小值。', subject: '数学', qtype: '解答题', knowledge: ['函数', '二次函数', '最值'], image: '', analysis: '', answer: '最小值为 -1（当 x=1 时取得）', explanation: '配方得 f(x)=(x-1)²-1。抛物线开口向上，顶点 x=1 在区间 [0,3] 内，此时取最小值 -1。', confidence: 0.96, mastery: 0, entry_date: daysAgo(0), created_at: now, updated_at: now },
-      { id: 2, question: '下列词语中加点字读音完全正确的一项是（  ）', subject: '语文', qtype: '选择题', knowledge: ['字音', '易错字'], image: '', analysis: '', answer: 'C', explanation: '逐项核对加点字读音，注意多音字在具体语境中的读音，易错项常为形近字误读。', confidence: 0.92, mastery: 1, entry_date: daysAgo(1), created_at: now, updated_at: now },
-      { id: 3, question: '一个物体从静止开始做匀加速直线运动，加速度 a=2m/s²，求 3s 末的速度。', subject: '物理', qtype: '解答题', knowledge: ['运动学', '匀加速'], image: '', analysis: '', answer: 'v = at = 6 m/s', explanation: '由 v=v₀+at，初速度为 0，代入 a=2m/s²、t=3s，得 v=6m/s。', confidence: 0.88, mastery: 0, entry_date: daysAgo(3), created_at: now, updated_at: now },
-      { id: 4, question: 'She often takes photos. 选出划线部分发音不同的一项。', subject: '英语', qtype: '选择题', knowledge: ['语音', '元音字母'], image: '', analysis: '', answer: 'B', confidence: 0.73, mastery: 0, entry_date: daysAgo(5), created_at: now, updated_at: now }
+      { id: 1, question: '已知函数 f(x)=x²-2x，求 f(x) 在区间 [0,3] 上的最小值。', subject: '高等数学', qtype: '解答题', knowledge: ['函数', '二次函数', '最值'], image: '', analysis: '', answer: '最小值为 -1（当 x=1 时取得）', explanation: '配方得 f(x)=(x-1)²-1。抛物线开口向上，顶点 x=1 在区间 [0,3] 内，此时取最小值 -1。', causes: [{ id: 1, type: '概念不清', content: '开始时没注意区间限制，直接把顶点当全局最小值，忽略了要先判断顶点是否在区间内。', created_at: now }], confidence: 0.96, mastery: 0, entry_date: daysAgo(0), created_at: now, updated_at: now },
+      { id: 2, question: '一棵二叉树的前序遍历为 ABC，中序遍历为 BAC，写出它的后序遍历。', subject: '数据结构', qtype: '解答题', knowledge: ['二叉树', '遍历'], image: '', analysis: '', answer: 'BCA', explanation: '由前序遍历可知根结点为 A；中序遍历 BAC 中 A 左边是 B、右边是 C，因此后序遍历为先左子树 B、再右子树 C、最后根结点 A，即 BCA。', causes: [{ id: 1, type: '思路卡壳', content: '一开始混淆了前序和中序的定位作用，应先用前序确定根，再用中序划分左右子树。', created_at: now }], confidence: 0.92, mastery: 1, entry_date: daysAgo(1), created_at: now, updated_at: now },
+      { id: 3, question: '设二阶矩阵 A = [[1,2],[3,4]]，求行列式 |A|。', subject: '线性代数', qtype: '解答题', knowledge: ['矩阵', '行列式'], image: '', analysis: '', answer: '-2', explanation: '二阶行列式按 ad-bc 计算，1×4-2×3=4-6=-2。', confidence: 0.88, mastery: 0, entry_date: daysAgo(3), created_at: now, updated_at: now },
+      { id: 4, question: 'Ian 喜欢 photography，他 often takes photos。选出划线部分发音不同的一项。', subject: '大学英语', qtype: '选择题', knowledge: ['语音', '元音字母'], image: '', analysis: '', answer: 'B', confidence: 0.73, mastery: 0, entry_date: daysAgo(5), created_at: now, updated_at: now }
     ]
     uni.setStorageSync(STORE_KEY, seeds)
     uni.setStorageSync(KNOWLEDGE_KEY, [
-      { id: 1, name: '二次函数', subject: '数学' },
-      { id: 2, name: '字音', subject: '语文' },
-      { id: 3, name: '匀加速', subject: '物理' }
+      { id: 1, name: '二次函数', subject: '高等数学' },
+      { id: 2, name: '二叉树遍历', subject: '数据结构' },
+      { id: 3, name: '行列式', subject: '线性代数' }
     ])
     uni.setStorageSync(REVIEW_KEY, [])
   }
@@ -181,6 +200,7 @@ function rowToItem(r) {
     analysis: r.analysis || '',
     answer: r.answer || '',
     explanation: r.explanation || '',
+    causes: parseCauses(r.causes),
     confidence: Number(r.confidence || 1),
     mastery: Number(r.mastery || 0),
     entry_date: r.entry_date || (r.created_at ? String(r.created_at).slice(0, 10) : todayStr()),
@@ -231,6 +251,7 @@ const db = {
       analysis: item.analysis || '',
       answer: item.answer || '',
       explanation: item.explanation || '',
+      causes: Array.isArray(item.causes) ? item.causes : [],
       confidence: Number(item.confidence || 1),
       mastery: Number(item.mastery || 0),
       entry_date: item.entry_date || todayStr(),
@@ -246,8 +267,8 @@ const db = {
       return Promise.resolve(id)
     }
     return exec(`INSERT INTO mistakes
-      (question,subject,qtype,knowledge,image,analysis,answer,explanation,entry_date,confidence,mastery,created_at,updated_at)
-      VALUES (${esc(data.question)},${esc(data.subject)},${esc(data.qtype)},${esc(data.knowledge)},${esc(data.image)},${esc(data.analysis)},${esc(data.answer)},${esc(data.explanation)},${esc(data.entry_date)},${data.confidence},${data.mastery},${esc(now)},${esc(now)})`)
+      (question,subject,qtype,knowledge,image,analysis,answer,explanation,causes,entry_date,confidence,mastery,created_at,updated_at)
+      VALUES (${esc(data.question)},${esc(data.subject)},${esc(data.qtype)},${esc(data.knowledge)},${esc(data.image)},${esc(data.analysis)},${esc(data.answer)},${esc(data.explanation)},${esc(JSON.stringify(data.causes))},${esc(data.entry_date)},${data.confidence},${data.mastery},${esc(now)},${esc(now)})`)
       .then(() => query('SELECT last_insert_rowid() AS id'))
       .then(res => res[0].id)
   },
@@ -274,11 +295,57 @@ const db = {
     if (patch.analysis !== undefined) fields.push(`analysis=${esc(patch.analysis)}`)
     if (patch.answer !== undefined) fields.push(`answer=${esc(patch.answer)}`)
     if (patch.explanation !== undefined) fields.push(`explanation=${esc(patch.explanation)}`)
+    if (patch.causes !== undefined) fields.push(`causes=${esc(JSON.stringify(patch.causes))}`)
     if (patch.entry_date !== undefined) fields.push(`entry_date=${esc(patch.entry_date)}`)
     if (patch.confidence !== undefined) fields.push(`confidence=${Number(patch.confidence)}`)
     if (patch.mastery !== undefined) fields.push(`mastery=${Number(patch.mastery)}`)
     fields.push(`updated_at=${esc(now)}`)
     return exec(`UPDATE mistakes SET ${fields.join(',')} WHERE id=${Number(id)}`)
+  },
+
+  addCause(id, cause) {
+    const entry = {
+      id: cause.id || Date.now(),
+      type: cause.type || '未分类',
+      content: cause.content || '',
+      created_at: new Date().toISOString()
+    }
+    const now = new Date().toISOString()
+    if (!isApp()) {
+      const list = webList()
+      const idx = list.findIndex(x => String(x.id) === String(id))
+      if (idx >= 0) {
+        const causes = parseCauses(list[idx].causes)
+        causes.unshift(entry)
+        list[idx] = Object.assign({}, list[idx], { causes, updated_at: now })
+        webSave(list)
+      }
+      return Promise.resolve(entry)
+    }
+    return query(`SELECT causes FROM mistakes WHERE id=${Number(id)}`).then(rows => {
+      const causes = rows && rows[0] ? parseCauses(rows[0].causes) : []
+      causes.unshift(entry)
+      return exec(`UPDATE mistakes SET causes=${esc(JSON.stringify(causes))}, updated_at=${esc(now)} WHERE id=${Number(id)}`)
+    }).then(() => entry)
+  },
+
+  removeCause(id, causeId) {
+    const now = new Date().toISOString()
+    if (!isApp()) {
+      const list = webList()
+      const idx = list.findIndex(x => String(x.id) === String(id))
+      if (idx >= 0) {
+        const causes = parseCauses(list[idx].causes).filter(c => String(c.id) !== String(causeId))
+        list[idx] = Object.assign({}, list[idx], { causes, updated_at: now })
+        webSave(list)
+      }
+      return Promise.resolve()
+    }
+    return query(`SELECT causes FROM mistakes WHERE id=${Number(id)}`).then(rows => {
+      const causes = rows && rows[0] ? parseCauses(rows[0].causes) : []
+      const next = causes.filter(c => String(c.id) !== String(causeId))
+      return exec(`UPDATE mistakes SET causes=${esc(JSON.stringify(next))}, updated_at=${esc(now)} WHERE id=${Number(id)}`)
+    })
   },
 
   remove(id) {
@@ -346,7 +413,7 @@ const db = {
 
   exportAll() {
     return Promise.all([db.list(), db.knowledgeList(), db.reviewList()]).then(([mistakes, knowledge, reviews]) => ({
-      app: '错题本',
+      app: '温故',
       version: '1.0.0',
       exported_at: new Date().toISOString(),
       mistakes, knowledge, reviews
@@ -368,8 +435,8 @@ const db = {
       let chain = exec('DELETE FROM mistakes').then(() => exec('DELETE FROM reviews'))
       payload.mistakes.forEach(m => {
         chain = chain.then(() => exec(`INSERT INTO mistakes
-          (question,subject,qtype,knowledge,image,analysis,answer,explanation,entry_date,confidence,mastery,created_at,updated_at)
-          VALUES (${esc(m.question)},${esc(m.subject)},${esc(m.qtype)},${esc((m.knowledge || []).join(','))},${esc(m.image)},${esc(m.analysis)},${esc(m.answer)},${esc(m.explanation)},${esc(m.entry_date || (m.created_at ? String(m.created_at).slice(0, 10) : todayStr()))},${Number(m.confidence || 1)},${Number(m.mastery || 0)},${esc(m.created_at)},${esc(m.updated_at)})`))
+          (question,subject,qtype,knowledge,image,analysis,answer,explanation,causes,entry_date,confidence,mastery,created_at,updated_at)
+          VALUES (${esc(m.question)},${esc(m.subject)},${esc(m.qtype)},${esc((m.knowledge || []).join(','))},${esc(m.image)},${esc(m.analysis)},${esc(m.answer)},${esc(m.explanation)},${esc(JSON.stringify(parseCauses(m.causes)))},${esc(m.entry_date || (m.created_at ? String(m.created_at).slice(0, 10) : todayStr()))},${Number(m.confidence || 1)},${Number(m.mastery || 0)},${esc(m.created_at)},${esc(m.updated_at)})`))
       })
       return chain
     })

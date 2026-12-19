@@ -1,13 +1,13 @@
 import config from './config.js'
 
-const SUBJECTS = ['数学', '物理', '化学', '英语', '语文', '生物', '历史', '地理', '政治', '其他']
 const QTYPES = ['选择题', '填空题', '解答题', '判断题', '实验题', '其他']
+const CAUSE_TYPES = ['概念不清', '审题失误', '计算失误', '思路卡壳', '记忆不牢', '粗心大意', '方法不熟', '其他']
 
 const SYSTEM_PROMPT = `你是错题整理助手。用户上传的是已经裁剪好的单道题图片，图片中原则上只有这一道题。只输出一个JSON对象，不要输出任何解释文字，格式为：
-{"question":"题目文字的完整转写","subject":"数学","qtype":"选择题","knowledge":["知识点1","知识点2"],"answer":"最终答案","explanation":"参考解析","confidence":0.9,"status":"success"}
+{"question":"题目文字的完整转写","subject":"高等数学","qtype":"选择题","knowledge":["知识点1","知识点2"],"answer":"最终答案","explanation":"参考解析","confidence":0.9,"status":"success"}
 规则：
 1. 只转写图片中这一道题的题干，不要读取页面上其他题目的内容，不要把相邻题目混进来。如果图片里明显有多道题且无法判断哪一道是目标题，status 给 failed。
-2. subject 只能从这些值中选一个：数学、物理、化学、英语、语文、生物、历史、地理、政治、其他。无法判断时选"其他"，不要猜测。
+2. subject 是根据题干判断的课程名或科目名，不超过12个字，例如高等数学、数据结构、微观经济学、大学英语。无法判断时填空字符串，不要猜测，也不要套用中小学科目。
 3. qtype 只能从这些值中选一个：选择题、填空题、解答题、判断题、实验题、其他。无法判断时选"其他"。
 4. knowledge 是不超过3个的知识点短语数组，必须从题干实际涉及的内容归纳，不要写与题目无关的知识点。
 5. answer 是这道题的最终答案（如选项字母、填空内容或简短结论），不超过30字；图片里没有答案时填空字符串，不要编造答案。
@@ -30,7 +30,7 @@ function extractJson(text) {
 }
 
 function normalize(raw) {
-  const subject = SUBJECTS.includes(raw.subject) ? raw.subject : '其他'
+  const subject = String(raw.subject || '').trim().slice(0, 24) || '其他'
   const qtype = QTYPES.includes(raw.qtype) ? raw.qtype : '其他'
   let knowledge = Array.isArray(raw.knowledge) ? raw.knowledge : []
   knowledge = knowledge.filter(Boolean).slice(0, 3).map(x => String(x).trim())
@@ -53,7 +53,7 @@ function normalize(raw) {
 function demoResult(questionText) {
   return normalize({
     question: questionText || '',
-    subject: '其他',
+    subject: '',
     qtype: '其他',
     knowledge: [],
     answer: '',
@@ -123,8 +123,8 @@ function request(cfg, messages) {
 }
 
 const ai = {
-  SUBJECTS,
   QTYPES,
+  CAUSE_TYPES,
 
   recognize(imageBase64, questionText) {
     const cfg = config.get()

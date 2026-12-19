@@ -4,9 +4,7 @@
       <view class="form-label">手动添加知识点</view>
       <view class="row">
         <input class="form-input grow" v-model="name" placeholder="知识点名称" />
-        <picker :range="subjects" :value="subjectIdx" @change="onSubject">
-          <view class="subject-pick">{{ subject }}</view>
-        </picker>
+        <input class="form-input subject-input" v-model="subject" placeholder="科目" />
       </view>
       <view class="btn-primary add-btn" @tap="add">添加</view>
     </view>
@@ -36,19 +34,16 @@
 
 <script>
 import db from '../../utils/db.js'
-import ai from '../../utils/ai.js'
 
 export default {
   data() {
     return {
       list: [],
       name: '',
-      subject: '数学',
-      subjects: ai.SUBJECTS
+      subject: ''
     }
   },
   computed: {
-    subjectIdx() { return this.subjects.indexOf(this.subject) },
     grouped() {
       const map = {}
       this.list.forEach(k => {
@@ -64,14 +59,17 @@ export default {
     load() {
       db.init().then(() => db.knowledgeList()).then(list => { this.list = list || [] })
     },
-    onSubject(e) { this.subject = this.subjects[Number(e.detail.value)] },
     add() {
       const name = this.name.trim()
       if (!name) {
         uni.showToast({ title: '请输入知识点名称', icon: 'none' })
         return
       }
-      db.addKnowledge(name, this.subject).then(() => {
+      if (!this.subject.trim()) {
+        uni.showToast({ title: '请填写科目或课程名', icon: 'none' })
+        return
+      }
+      db.addKnowledge(name, this.subject.trim()).then(() => {
         this.name = ''
         uni.showToast({ title: '已添加', icon: 'success' })
         this.load()
@@ -93,7 +91,7 @@ export default {
 <style lang="scss" scoped>
 .page { padding-bottom: 60rpx; }
 .add-card { padding: 28rpx; }
-.subject-pick { background: $primary-light; color: $primary; padding: 18rpx 20rpx; border-radius: 12rpx; font-size: 26rpx; margin-left: 16rpx; }
+.subject-input { width: 200rpx; margin-left: 16rpx; }
 .add-btn { margin-top: 20rpx; }
 .group { padding: 28rpx; }
 .group-title { font-size: 30rpx; font-weight: 600; margin-bottom: 20rpx; }

@@ -61,6 +61,25 @@
             <text v-for="k in currentItem.knowledge" :key="k" class="k-tag">#{{ k }}</text>
             <text v-if="currentItem.knowledge.length === 0" class="light">未标注知识点</text>
           </view>
+          <view class="answer-label">错因分析</view>
+          <view v-if="currentItem.causes && currentItem.causes.length" class="cause-list">
+            <view v-for="c in currentItem.causes" :key="c.id" class="cause-item">
+              <view class="cause-item-head">
+                <text class="cause-type">{{ c.type || '未分类' }}</text>
+                <text class="cause-time">{{ fmtTime(c.created_at) }}</text>
+                <text class="cause-del" @tap="removeCause(c.id)">×</text>
+              </view>
+              <view class="cause-content">{{ c.content }}</view>
+            </view>
+          </view>
+          <view v-else class="light cause-empty">还没有错因分析，可在下方追加</view>
+          <view class="cause-add">
+            <picker :value="causeTypeIndex" :range="causeTypes" @change="onCauseType">
+              <view class="cause-type-pick">{{ causeType || '选择错因类型' }} ▾</view>
+            </picker>
+            <textarea class="cause-input" v-model="causeContent" placeholder="按模板写：① 当时怎么想 ② 正确思路 ③ 下次怎么避免" />
+            <view class="cause-add-btn" @tap="appendCause">＋ 追加错因分析</view>
+          </view>
           <view class="open-btn" @tap="preview('question')">
             <text class="open-icon">📷</text>
             <text class="open-text">查看原题照片</text>
@@ -94,6 +113,7 @@
 
 <script>
 import db from '../../utils/db.js'
+import ai from '../../utils/ai.js'
 
 export default {
   data() {
@@ -102,13 +122,17 @@ export default {
       mode: 'list',
       queue: [],
       current: 0,
-      showAnswer: false
+      showAnswer: false,
+      causeType: '',
+      causeContent: '',
+      causeTypes: ai.CAUSE_TYPES
     }
   },
   computed: {
     currentItem() {
-      return this.queue[this.current] || { subject: '', qtype: '', question: '', knowledge: [], image: '' }
-    }
+      return this.queue[this.current] || { subject: '', qtype: '', question: '', knowledge: [], causes: [], image: '' }
+    },
+    causeTypeIndex() { return this.causeTypes.indexOf(this.causeType) }
   },
   onShow() {
     this.load()
@@ -124,6 +148,7 @@ export default {
       this.queue = this.pending.slice()
       this.current = 0
       this.showAnswer = false
+      this.resetCause()
       this.mode = 'study'
     },
     startOne(id) {
@@ -132,6 +157,7 @@ export default {
       this.queue = [item]
       this.current = 0
       this.showAnswer = false
+      this.resetCause()
       this.mode = 'study'
     },
     mark(result) {
@@ -143,6 +169,7 @@ export default {
         if (this.current < this.queue.length - 1) {
           this.current++
           this.showAnswer = false
+          this.resetCause()
         } else {
           uni.showToast({ title: '复习完成', icon: 'success' })
           this.mode = 'list'
@@ -158,6 +185,47 @@ export default {
       } else {
         uni.showToast({ title: '还没有' + label, icon: 'none' })
       }
+    },
+    fmtTime(s) {
+      if (!s) return ''
+      return String(s).slice(0, 16).replace('T', ' ')
+    },
+    onCauseType(e) {
+      this.causeType = this.causeTypes[Number(e.detail.value)]
+    },
+    resetCause() {
+      this.causeType = ''
+      this.causeContent = ''
+    },
+    appendCause() {
+      const content = this.causeContent.trim()
+      if (!content) {
+        uni.showToast({ title: '请先填写错因分析', icon: 'none' })
+        return
+      }
+      const item = this.currentItem
+      db.addCause(item.id, { type: this.causeType || '未分类', content }).then(() => {
+        return db.byId(item.id)
+      }).then(fresh => {
+        if (fresh) this.$set(this.queue, this.current, fresh)
+        this.resetCause()
+        uni.showToast({ title: '已追加错因', icon: 'success' })
+      })
+    },
+    removeCause(causeId) {
+      const item = this.currentItem
+      uni.showModal({
+        title: '删除错因分析',
+        content: '删除后这条分析无法恢复，确认删除？',
+        confirmColor: '#DE6B5B',
+        success: res => {
+          if (!res.confirm) return
+          db.removeCause(item.id, causeId).then(() => db.byId(item.id)).then(fresh => {
+            if (fresh) this.$set(this.queue, this.current, fresh)
+            uni.showToast({ title: '已删除', icon: 'success' })
+          })
+        }
+      })
     }
   }
 }
@@ -192,6 +260,18 @@ export default {
 .answer-label { font-size: 24rpx; color: $text-sub; margin-top: 24rpx; margin-bottom: 12rpx; }
 .knowledge-row { flex-wrap: wrap; }
 .k-tag { font-size: 24rpx; color: $primary; margin-right: 16rpx; }
+.cause-list { margin-top: 4rpx; }
+.cause-item { background: #F5F6F3; border-radius: 12rpx; padding: 16rpx 18rpx; margin-bottom: 14rpx; }
+.cause-item-head { display: flex; align-items: center; }
+.cause-type { font-size: 22rpx; color: #6F7B74; background: #E3E7E1; border-radius: 100rpx; padding: 4rpx 16rpx; }
+.cause-time { font-size: 20rpx; color: $text-light; margin-left: auto; }
+.cause-del { font-size: 30rpx; color: $text-light; margin-left: 16rpx; line-height: 1; }
+.cause-content { font-size: 24rpx; color: $text-main; line-height: 1.7; margin-top: 10rpx; white-space: pre-line; }
+.cause-empty { font-size: 22rpx; }
+.cause-add { margin-top: 16rpx; background: #FBF7F0; border-radius: 12rpx; padding: 16rpx; }
+.cause-type-pick { display: inline-block; font-size: 22rpx; color: #6F7B74; background: #fff; border: 1rpx solid $border; border-radius: 100rpx; padding: 8rpx 20rpx; }
+.cause-input { width: 100%; min-height: 120rpx; font-size: 24rpx; color: $text-main; margin-top: 12rpx; background: #fff; border-radius: 10rpx; padding: 14rpx; line-height: 1.6; box-sizing: border-box; }
+.cause-add-btn { text-align: center; font-size: 24rpx; color: #6F7B74; background: #E3E7E1; border-radius: 100rpx; padding: 12rpx 0; margin-top: 12rpx; }
 .open-btn { display: flex; align-items: center; height: 96rpx; padding: 0 24rpx; background: #F8F2EB; border-radius: 12rpx; margin-top: 20rpx; }
 .open-icon { font-size: 36rpx; margin-right: 20rpx; }
 .open-text { flex: 1; font-size: 28rpx; color: $text-main; }

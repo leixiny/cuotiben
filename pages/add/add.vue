@@ -55,7 +55,7 @@
         </view>
         <view v-else-if="needConfirm" class="warn-box">
           <view class="warn-title">识别把握不大，请确认以下内容</view>
-          <view class="warn-desc">图片可能模糊或超出范围。请核对题干，并手动选择科目、题型和知识点后再保存。你没有输入的内容会保留。</view>
+          <view class="warn-desc">图片可能模糊或超出范围。请核对题干，并填写科目、确认题型和知识点后再保存。你没有输入的内容会保留。</view>
         </view>
         <view v-else class="success-box">✓ 识别完成，置信度 {{ Math.round(confidence * 100) }}%，可直接保存</view>
 
@@ -65,10 +65,12 @@
         </view>
 
         <view class="form-item">
-          <text class="form-label">科目</text>
-          <picker :value="subjectIndex" :range="subjects" @change="onSubject">
-            <view class="form-input picker-value">{{ subject }}</view>
-          </picker>
+          <text class="form-label">科目（自行填写，例如：高等数学 / 数据结构 / 微观经济学）</text>
+          <input class="form-input" v-model="subject" placeholder="请输入课程名或科目名" />
+          <view v-if="subjectHistory.length" class="subject-history">
+            <text class="history-label">你填过的科目</text>
+            <text v-for="s in subjectHistory" :key="s" class="history-chip" @tap="subject = s">{{ s }}</text>
+          </view>
         </view>
 
         <view class="form-item">
@@ -101,8 +103,29 @@
           <text class="form-note">AI 生成的解析可能不准确，建议对照你的解析图核对后再保存。</text>
         </view>
 
-        <view class="btn-primary" @tap="save">保存到错题本</view>
+        <view class="btn-primary" @tap="save">保存到温故</view>
         <view class="btn-ghost re-btn" @tap="doRecognize">重新识别</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">4. 错因分析（可选，模板填写）</view>
+      <view class="cause-tpl">
+        <view class="cause-tpl-title">填写模板</view>
+        <view class="cause-tpl-line">① 当时我是怎么想的：</view>
+        <view class="cause-tpl-line">② 正确思路 / 关键知识点：</view>
+        <view class="cause-tpl-line">③ 下次遇到同类题怎么避免：</view>
+      </view>
+      <view class="form-item">
+        <text class="form-label">错因类型</text>
+        <picker :value="causeTypeIndex" :range="causeTypes" @change="onCauseType">
+          <view class="form-input picker-value">{{ causeType || '请选择错因类型' }}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">具体分析（按上面模板填写）</text>
+        <textarea class="form-input form-textarea" v-model="causeContent" placeholder="① 当时我…… ② 正确思路是…… ③ 下次我会……" />
+        <text class="form-note">这条分析会作为第一条错因记录保存，之后复习时还能继续追加新的分析。</text>
       </view>
     </view>
 
@@ -130,28 +153,34 @@ export default {
       cropPath: '',
       analysisPath: '',
       question: '',
-      subject: '数学',
+      subject: '',
       qtype: '解答题',
       knowledgeText: '',
       entryDate: localDate(),
       answer: '',
       explanation: '',
+      causeType: '',
+      causeContent: '',
       confidence: 1,
       recognized: false,
       needConfirm: false,
       recognizing: false,
       notice: '',
       errorMsg: '',
-      subjects: ai.SUBJECTS,
-      qtypes: ai.QTYPES
+      subjectHistory: [],
+      qtypes: ai.QTYPES,
+      causeTypes: ai.CAUSE_TYPES
     }
   },
   computed: {
-    subjectIndex() { return this.subjects.indexOf(this.subject) },
-    qtypeIndex() { return this.qtypes.indexOf(this.qtype) }
+    qtypeIndex() { return this.qtypes.indexOf(this.qtype) },
+    causeTypeIndex() { return this.causeTypes.indexOf(this.causeType) }
   },
   onLoad() {
     uni.$on('cropDone', this.onCropDone)
+    db.init().then(() => db.list()).then(list => {
+      this.subjectHistory = Array.from(new Set((list || []).map(x => String(x.subject || '').trim()).filter(Boolean))).slice(0, 12)
+    }).catch(() => {})
   },
   onUnload() {
     uni.$off('cropDone', this.onCropDone)
@@ -240,11 +269,11 @@ export default {
         this.recognized = false
       }
     },
-    onSubject(e) {
-      this.subject = this.subjects[Number(e.detail.value)]
-    },
     onQtype(e) {
       this.qtype = this.qtypes[Number(e.detail.value)]
+    },
+    onCauseType(e) {
+      this.causeType = this.causeTypes[Number(e.detail.value)]
     },
     onDate(e) {
       this.entryDate = e.detail.value
@@ -293,25 +322,36 @@ export default {
         this.errorMsg = err.message || '识别失败，请重试'
         this.recognized = true
         this.needConfirm = true
-        this.subject = this.subject || '数学'
+        this.subject = this.subject || ''
         this.qtype = this.qtype || '解答题'
         this.confidence = 0.3
       })
     },
     save() {
       const question = this.question.trim()
+      const subject = this.subject.trim()
       if (!question) {
         this.errorMsg = '题干不能为空，请手动输入'
         return
       }
+      if (!subject) {
+        this.errorMsg = '请填写科目或课程名'
+        return
+      }
       if (this.needConfirm) {
-        this.subject = this.subject || '其他'
         this.qtype = this.qtype || '其他'
       }
       const knowledge = this.knowledgeText.split(/[,，]/).map(x => x.trim()).filter(Boolean).slice(0, 3)
+      const causeContent = this.causeContent.trim()
+      const causes = causeContent ? [{
+        id: Date.now(),
+        type: this.causeType || '未分类',
+        content: causeContent,
+        created_at: new Date().toISOString()
+      }] : []
       db.add({
         question,
-        subject: this.subject,
+        subject,
         qtype: this.qtype,
         knowledge,
         entry_date: this.entryDate,
@@ -319,9 +359,10 @@ export default {
         analysis: this.analysisPath || '',
         answer: this.answer.trim(),
         explanation: this.explanation.trim(),
+        causes,
         confidence: this.confidence
       }).then(() => {
-        knowledge.forEach(k => db.addKnowledge(k, this.subject))
+        knowledge.forEach(k => db.addKnowledge(k, subject))
         uni.showToast({ title: '已保存', icon: 'success' })
         setTimeout(() => uni.navigateBack(), 600)
       })
@@ -358,6 +399,12 @@ export default {
 .warn-title { font-size: 26rpx; color: #A97C37; font-weight: 600; }
 .warn-desc { font-size: 22rpx; color: #8B6236; line-height: 1.6; margin-top: 8rpx; }
 .form-note { font-size: 21rpx; color: $text-light; line-height: 1.5; margin-top: 8rpx; display: block; }
+.cause-tpl { background: $primary-light; border-radius: 12rpx; padding: 18rpx 20rpx; margin-bottom: 24rpx; }
+.cause-tpl-title { font-size: 24rpx; color: $primary-deep; font-weight: 600; margin-bottom: 8rpx; }
+.cause-tpl-line { font-size: 22rpx; color: $text-sub; line-height: 1.8; }
+.subject-history { display: flex; flex-wrap: wrap; align-items: center; margin-top: 16rpx; }
+.history-label { font-size: 21rpx; color: $text-light; margin-right: 12rpx; }
+.history-chip { font-size: 22rpx; color: $primary-deep; background: $primary-light; border-radius: 100rpx; padding: 8rpx 18rpx; margin: 0 12rpx 12rpx 0; }
 .picker-value { line-height: 52rpx; }
 .re-btn { margin-top: 20rpx; }
 .error-toast {

@@ -73,7 +73,7 @@
       <view class="security-item"><text class="sec-k">数据去向</text><text class="sec-v">历史错题只存本机；只发送当前题目图片用于识别</text></view>
     </view>
 
-    <view class="footer">错题本 v1.0.0 · 个人标志性成果</view>
+    <view class="footer">温故 v1.0.0 · 个人标志性成果</view>
   </view>
 </template>
 

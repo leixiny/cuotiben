@@ -56,16 +56,36 @@
       </view>
 
       <view class="card">
+        <view class="section-title">错因分析</view>
+        <view v-if="item.causes && item.causes.length" class="cause-list">
+          <view v-for="c in item.causes" :key="c.id" class="cause-item">
+            <view class="cause-item-head">
+              <text class="cause-type">{{ c.type || '未分类' }}</text>
+              <text class="cause-time">{{ fmtTime(c.created_at) }}</text>
+              <text class="cause-del" @tap="removeCause(c.id)">×</text>
+            </view>
+            <view class="cause-content">{{ c.content }}</view>
+          </view>
+        </view>
+        <view v-else class="empty-mini">还没有错因分析，可在下方追加</view>
+        <view class="cause-add">
+          <picker :value="causeTypeIndex" :range="causeTypes" @change="onCauseType">
+            <view class="cause-type-pick">{{ causeType || '选择错因类型' }} ▾</view>
+          </picker>
+          <textarea class="cause-input" v-model="causeContent" placeholder="按模板写：① 当时怎么想 ② 正确思路 ③ 下次怎么避免" />
+          <view class="cause-add-btn" @tap="appendCause">＋ 追加错因分析</view>
+        </view>
+      </view>
+
+      <view class="card">
         <view class="section-title">编辑内容（识别结果都可修正）</view>
         <view class="form-item">
           <text class="form-label">题干</text>
           <textarea class="form-input form-textarea" v-model="edit.question" />
         </view>
         <view class="form-item">
-          <text class="form-label">科目</text>
-          <picker :range="subjects" :value="subjectIdx" @change="onSubject">
-            <view class="form-input">{{ edit.subject }}</view>
-          </picker>
+          <text class="form-label">科目（自行填写）</text>
+          <input class="form-input" v-model="edit.subject" placeholder="请输入课程名或科目名" />
         </view>
         <view class="form-item">
           <text class="form-label">题型</text>
@@ -127,17 +147,19 @@ export default {
       id: null,
       item: null,
       reviews: [],
-      edit: { question: '', subject: '数学', qtype: '解答题', knowledgeText: '', entryDate: '', answer: '', explanation: '' },
-      subjects: ai.SUBJECTS,
-      qtypes: ai.QTYPES
+      edit: { question: '', subject: '', qtype: '解答题', knowledgeText: '', entryDate: '', answer: '', explanation: '' },
+      qtypes: ai.QTYPES,
+      causeType: '',
+      causeContent: '',
+      causeTypes: ai.CAUSE_TYPES
     }
   },
   filters: {
     date(s) { return s ? String(s).slice(0, 16).replace('T', ' ') : '' }
   },
   computed: {
-    subjectIdx() { return this.subjects.indexOf(this.edit.subject) },
-    qtypeIdx() { return this.qtypes.indexOf(this.edit.qtype) }
+    qtypeIdx() { return this.qtypes.indexOf(this.edit.qtype) },
+    causeTypeIndex() { return this.causeTypes.indexOf(this.causeType) }
   },
   onLoad(options) {
     this.id = options.id
@@ -166,7 +188,6 @@ export default {
         }
       })
     },
-    onSubject(e) { this.edit.subject = this.subjects[Number(e.detail.value)] },
     onQtype(e) { this.edit.qtype = this.qtypes[Number(e.detail.value)] },
     onDate(e) { this.edit.entryDate = e.detail.value },
     previewImage(target) {
@@ -190,10 +211,14 @@ export default {
         uni.showToast({ title: '题干不能为空', icon: 'none' })
         return
       }
+      if (!this.edit.subject.trim()) {
+        uni.showToast({ title: '请填写科目或课程名', icon: 'none' })
+        return
+      }
       const knowledge = this.edit.knowledgeText.split(/[,，]/).map(x => x.trim()).filter(Boolean).slice(0, 3)
       db.update(this.id, {
         question: this.edit.question,
-        subject: this.edit.subject,
+        subject: this.edit.subject.trim(),
         qtype: this.edit.qtype,
         knowledge,
         entry_date: this.edit.entryDate,
@@ -214,6 +239,40 @@ export default {
     },
     goReview() {
       uni.navigateTo({ url: '/pages/review/review?id=' + this.id })
+    },
+    fmtTime(s) {
+      if (!s) return ''
+      return String(s).slice(0, 16).replace('T', ' ')
+    },
+    onCauseType(e) {
+      this.causeType = this.causeTypes[Number(e.detail.value)]
+    },
+    appendCause() {
+      const content = this.causeContent.trim()
+      if (!content) {
+        uni.showToast({ title: '请先填写错因分析', icon: 'none' })
+        return
+      }
+      db.addCause(this.id, { type: this.causeType || '未分类', content }).then(() => {
+        this.causeType = ''
+        this.causeContent = ''
+        uni.showToast({ title: '已追加错因', icon: 'success' })
+        this.load()
+      })
+    },
+    removeCause(causeId) {
+      uni.showModal({
+        title: '删除错因分析',
+        content: '删除后这条分析无法恢复，确认删除？',
+        confirmColor: '#DE6B5B',
+        success: res => {
+          if (!res.confirm) return
+          db.removeCause(this.id, causeId).then(() => {
+            uni.showToast({ title: '已删除', icon: 'success' })
+            this.load()
+          })
+        }
+      })
     },
     confirmDelete() {
       uni.showModal({
@@ -255,6 +314,17 @@ export default {
 .btn-row { gap: 20rpx; }
 .half-btn { flex: 1; text-align: center; border-radius: 12rpx; height: 80rpx; line-height: 80rpx; font-size: 26rpx; }
 .half-btn:first-child { margin-right: 20rpx; }
+.cause-list { margin-top: 4rpx; }
+.cause-item { background: #F5F6F3; border-radius: 12rpx; padding: 16rpx 18rpx; margin-bottom: 14rpx; }
+.cause-item-head { display: flex; align-items: center; }
+.cause-type { font-size: 22rpx; color: #6F7B74; background: #E3E7E1; border-radius: 100rpx; padding: 4rpx 16rpx; }
+.cause-time { font-size: 20rpx; color: $text-light; margin-left: auto; }
+.cause-del { font-size: 30rpx; color: $text-light; margin-left: 16rpx; line-height: 1; }
+.cause-content { font-size: 24rpx; color: $text-main; line-height: 1.7; margin-top: 10rpx; white-space: pre-line; }
+.cause-add { margin-top: 16rpx; background: #FBF7F0; border-radius: 12rpx; padding: 16rpx; }
+.cause-type-pick { display: inline-block; font-size: 22rpx; color: #6F7B74; background: #fff; border: 1rpx solid $border; border-radius: 100rpx; padding: 8rpx 20rpx; }
+.cause-input { width: 100%; min-height: 120rpx; font-size: 24rpx; color: $text-main; margin-top: 12rpx; background: #fff; border-radius: 10rpx; padding: 14rpx; line-height: 1.6; box-sizing: border-box; }
+.cause-add-btn { text-align: center; font-size: 24rpx; color: #6F7B74; background: #E3E7E1; border-radius: 100rpx; padding: 12rpx 0; margin-top: 12rpx; }
 .review-history { margin-top: 30rpx; border-top: 1rpx solid $border; padding-top: 10rpx; }
 .review-row { display: flex; justify-content: space-between; padding: 12rpx 0; font-size: 24rpx; }
 .ok { color: $success; }

@@ -7,7 +7,7 @@
     {
       "path": "pages/index/index",
       "style": {
-        "navigationBarTitleText": "错题本",
+        "navigationBarTitleText": "温故",
         "navigationBarBackgroundColor": "#FFFCF8",
         "navigationBarTextStyle": "black",
         "enablePullDownRefresh": false
@@ -64,7 +64,7 @@
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "错题本",
+    "navigationBarTitleText": "温故",
     "navigationBarBackgroundColor": "#FFFCF8",
     "backgroundColor": "#FAF6F0",
     "app-plus": {
