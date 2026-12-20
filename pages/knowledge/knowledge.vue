@@ -88,7 +88,7 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .page { padding-bottom: 60rpx; }
 .add-card { padding: 28rpx; }
 .subject-input { width: 200rpx; margin-left: 16rpx; }
@@ -97,7 +97,7 @@ export default {
 .group-title { font-size: 30rpx; font-weight: 600; margin-bottom: 20rpx; }
 .small { font-size: 22rpx; }
 .tag-list { display: flex; flex-wrap: wrap; }
-.kp { display: flex; align-items: center; background: $primary-light; color: $primary; border-radius: 100rpx; padding: 12rpx 20rpx; margin: 0 16rpx 16rpx 0; }
+.kp { display: flex; align-items: center; background: #F7EBE4; color: #B87F6C; border-radius: 100rpx; padding: 12rpx 20rpx; margin: 0 16rpx 16rpx 0; }
 .kp-name { font-size: 26rpx; }
 .kp-del { font-size: 32rpx; margin-left: 12rpx; line-height: 1; opacity: 0.6; }
 </style>

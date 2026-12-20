@@ -371,40 +371,40 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .page { padding-bottom: 60rpx; }
 .section-title { font-size: 30rpx; font-weight: 600; margin-bottom: 20rpx; }
-.demo-badge { font-size: 20rpx; color: $warning; background: #FBF1DE; padding: 4rpx 12rpx; border-radius: 100rpx; }
+.demo-badge { font-size: 20rpx; color: #C89A4B; background: #FBF1DE; padding: 4rpx 12rpx; border-radius: 100rpx; }
 .picker {
   border: 2rpx dashed #DCCFC1; border-radius: 16rpx;
-  padding: 60rpx 30rpx; text-align: center; background: $primary-light;
+  padding: 60rpx 30rpx; text-align: center; background: #F7EBE4;
 }
 .picker-analysis { padding: 40rpx 30rpx; border-color: #DCCFC1; }
 .picker-icon { font-size: 80rpx; }
-.picker-title { font-size: 28rpx; color: $primary; margin-top: 16rpx; }
-.picker-desc { font-size: 22rpx; color: $text-sub; margin-top: 12rpx; line-height: 1.5; }
+.picker-title { font-size: 28rpx; color: #B87F6C; margin-top: 16rpx; }
+.picker-desc { font-size: 22rpx; color: #7A7068; margin-top: 12rpx; line-height: 1.5; }
 .preview-wrap { text-align: center; }
 .preview { width: 100%; height: 400rpx; background: #F3ECE3; border-radius: 12rpx; }
 .preview-actions { display: flex; justify-content: space-between; margin-top: 20rpx; }
-.crop-tag { font-size: 22rpx; color: $primary; background: $primary-light; padding: 12rpx 16rpx; border-radius: 10rpx; margin-top: 12rpx; line-height: 1.5; }
-.crop-tip { font-size: 21rpx; color: $text-light; text-align: center; margin-top: 12rpx; line-height: 1.5; }
-.link { font-size: 26rpx; color: $primary; }
-.link.danger { color: $danger; }
-.hint { font-size: 24rpx; color: $text-sub; line-height: 1.6; margin-bottom: 24rpx; }
-.success-box { font-size: 24rpx; color: $success; background: #E7EFE9; padding: 18rpx 20rpx; border-radius: 12rpx; margin-bottom: 24rpx; }
-.demo-box { background: $primary-light; border-radius: 12rpx; padding: 20rpx; margin-bottom: 24rpx; }
-.demo-title { font-size: 26rpx; color: $primary-deep; font-weight: 600; }
-.demo-desc { font-size: 22rpx; color: $text-sub; line-height: 1.6; margin-top: 8rpx; }
+.crop-tag { font-size: 22rpx; color: #B87F6C; background: #F7EBE4; padding: 12rpx 16rpx; border-radius: 10rpx; margin-top: 12rpx; line-height: 1.5; }
+.crop-tip { font-size: 21rpx; color: #A79D94; text-align: center; margin-top: 12rpx; line-height: 1.5; }
+.link { font-size: 26rpx; color: #B87F6C; }
+.link.danger { color: #C47568; }
+.hint { font-size: 24rpx; color: #7A7068; line-height: 1.6; margin-bottom: 24rpx; }
+.success-box { font-size: 24rpx; color: #7C9F8B; background: #E7EFE9; padding: 18rpx 20rpx; border-radius: 12rpx; margin-bottom: 24rpx; }
+.demo-box { background: #F7EBE4; border-radius: 12rpx; padding: 20rpx; margin-bottom: 24rpx; }
+.demo-title { font-size: 26rpx; color: #8F5C4C; font-weight: 600; }
+.demo-desc { font-size: 22rpx; color: #7A7068; line-height: 1.6; margin-top: 8rpx; }
 .warn-box { background: #FBF1DE; border-radius: 12rpx; padding: 20rpx; margin-bottom: 24rpx; }
 .warn-title { font-size: 26rpx; color: #A97C37; font-weight: 600; }
 .warn-desc { font-size: 22rpx; color: #8B6236; line-height: 1.6; margin-top: 8rpx; }
-.form-note { font-size: 21rpx; color: $text-light; line-height: 1.5; margin-top: 8rpx; display: block; }
-.cause-tpl { background: $primary-light; border-radius: 12rpx; padding: 18rpx 20rpx; margin-bottom: 24rpx; }
-.cause-tpl-title { font-size: 24rpx; color: $primary-deep; font-weight: 600; margin-bottom: 8rpx; }
-.cause-tpl-line { font-size: 22rpx; color: $text-sub; line-height: 1.8; }
+.form-note { font-size: 21rpx; color: #A79D94; line-height: 1.5; margin-top: 8rpx; display: block; }
+.cause-tpl { background: #F7EBE4; border-radius: 12rpx; padding: 18rpx 20rpx; margin-bottom: 24rpx; }
+.cause-tpl-title { font-size: 24rpx; color: #8F5C4C; font-weight: 600; margin-bottom: 8rpx; }
+.cause-tpl-line { font-size: 22rpx; color: #7A7068; line-height: 1.8; }
 .subject-history { display: flex; flex-wrap: wrap; align-items: center; margin-top: 16rpx; }
-.history-label { font-size: 21rpx; color: $text-light; margin-right: 12rpx; }
-.history-chip { font-size: 22rpx; color: $primary-deep; background: $primary-light; border-radius: 100rpx; padding: 8rpx 18rpx; margin: 0 12rpx 12rpx 0; }
+.history-label { font-size: 21rpx; color: #A79D94; margin-right: 12rpx; }
+.history-chip { font-size: 22rpx; color: #8F5C4C; background: #F7EBE4; border-radius: 100rpx; padding: 8rpx 18rpx; margin: 0 12rpx 12rpx 0; }
 .picker-value { line-height: 52rpx; }
 .re-btn { margin-top: 20rpx; }
 .error-toast {

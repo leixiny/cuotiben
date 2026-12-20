@@ -249,7 +249,7 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .page { min-height: 100vh; padding-bottom: 140rpx; }
 .hero {
   position: relative;
@@ -275,7 +275,7 @@ export default {
 .toolbar { margin-top: -70rpx; padding: 0 24rpx; position: relative; z-index: 2; }
 .search-box {
   display: flex; align-items: center;
-  background: $card; border-radius: 24rpx;
+  background: #FFFCF8; border-radius: 24rpx;
   padding: 0 24rpx; height: 88rpx;
   border: 1rpx solid rgba(255,255,255,0.9);
   box-shadow: 0 10rpx 30rpx rgba(112,82,58,0.1);
@@ -283,22 +283,22 @@ export default {
 .search-icon { position: relative; width: 28rpx; height: 28rpx; margin-right: 18rpx; border: 3rpx solid #4A403A; border-radius: 50%; flex-shrink: 0; }
 .search-icon-handle { position: absolute; right: -9rpx; bottom: -7rpx; width: 3rpx; height: 18rpx; background: #4A403A; border-radius: 3rpx; transform: rotate(-45deg); transform-origin: top center; }
 .search-input { flex: 1; font-size: 28rpx; }
-.search-clear { font-size: 40rpx; color: $text-light; padding: 0 8rpx; }
+.search-clear { font-size: 40rpx; color: #A79D94; padding: 0 8rpx; }
 .date-filter {
   display: flex; align-items: center;
   margin-top: 16rpx; padding: 0 20rpx;
-  height: 72rpx; background: $card;
-  border: 1rpx solid $border; border-radius: 100rpx;
+  height: 72rpx; background: #FFFCF8;
+  border: 1rpx solid #EDE4DA; border-radius: 100rpx;
 }
-.date-filter-label { font-size: 24rpx; color: $text-sub; margin-right: 16rpx; }
-.date-filter-value { flex: 1; font-size: 26rpx; color: $text-main; }
-.date-filter-clear { font-size: 24rpx; color: $primary-deep; padding-left: 16rpx; }
+.date-filter-label { font-size: 24rpx; color: #7A7068; margin-right: 16rpx; }
+.date-filter-value { flex: 1; font-size: 26rpx; color: #3D352F; }
+.date-filter-clear { font-size: 24rpx; color: #8F5C4C; padding-left: 16rpx; }
 .filter-row { white-space: nowrap; margin-top: 20rpx; }
 .filter-chip {
   display: inline-block; padding: 12rpx 28rpx;
-  background: $card; color: $text-sub;
+  background: #FFFCF8; color: #7A7068;
   border-radius: 100rpx; font-size: 26rpx;
-  margin-right: 16rpx; border: 1rpx solid $border;
+  margin-right: 16rpx; border: 1rpx solid #EDE4DA;
 }
 .filter-chip.active { background: linear-gradient(100deg, #E3BCB4, #D6A9A1); color: #fff; border-color: transparent; }
 .subject-section { margin-top: 28rpx; }
@@ -306,15 +306,15 @@ export default {
   display: flex; align-items: center; justify-content: space-between;
   margin: 0 32rpx 16rpx;
 }
-.section-title { display: flex; align-items: center; font-size: 30rpx; font-weight: 600; color: $text-main; }
+.section-title { display: flex; align-items: center; font-size: 30rpx; font-weight: 600; color: #3D352F; }
 .section-bar { width: 8rpx; height: 32rpx; background: linear-gradient(180deg, #E3BCB4, #D6A9A1); border-radius: 8rpx; margin-right: 14rpx; }
-.section-more { font-size: 24rpx; color: $text-light; }
+.section-more { font-size: 24rpx; color: #A79D94; }
 .subject-grid {
   display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 20rpx; padding: 0 24rpx;
 }
 .subject-card {
-  background: $card; border-radius: 24rpx; overflow: hidden;
+  background: #FFFCF8; border-radius: 24rpx; overflow: hidden;
   border: 2rpx solid transparent;
   box-shadow: 0 8rpx 24rpx rgba(112,82,58,0.08);
 }
@@ -368,21 +368,21 @@ export default {
   display: flex; align-items: center; justify-content: space-between;
   padding: 18rpx 24rpx;
 }
-.subject-name { font-size: 28rpx; color: $text-main; font-weight: 500; }
-.subject-count { font-size: 22rpx; color: $text-light; }
+.subject-name { font-size: 28rpx; color: #3D352F; font-weight: 500; }
+.subject-count { font-size: 22rpx; color: #A79D94; }
 .list { margin-top: 20rpx; }
 .group-head {
   display: flex; align-items: center; justify-content: space-between;
   margin: 24rpx 24rpx 4rpx; padding-left: 8rpx;
 }
-.group-name { font-size: 26rpx; font-weight: 600; color: $primary-deep; }
-.group-count { font-size: 22rpx; color: $text-light; }
+.group-name { font-size: 26rpx; font-weight: 600; color: #8F5C4C; }
+.group-count { font-size: 22rpx; color: #A79D94; }
 .item { padding: 28rpx; }
-.question { font-size: 30rpx; line-height: 1.6; margin: 20rpx 0 16rpx; color: $text-main; }
+.question { font-size: 30rpx; line-height: 1.6; margin: 20rpx 0 16rpx; color: #3D352F; }
 .ellipsis-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .date { font-size: 22rpx; }
 .knowledge-row { flex-wrap: wrap; }
-.k-tag { font-size: 22rpx; color: $primary-deep; margin-right: 14rpx; }
+.k-tag { font-size: 22rpx; color: #8F5C4C; margin-right: 14rpx; }
 .fab {
   position: fixed; right: 40rpx; bottom: 60rpx;
   width: 108rpx; height: 108rpx; border-radius: 50%;

@@ -293,22 +293,22 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .page { padding-bottom: 60rpx; }
 .small { font-size: 22rpx; }
 .question { font-size: 32rpx; line-height: 1.7; margin: 28rpx 0; }
 .image-wrap { margin: 20rpx 0; position: relative; }
 .image { width: 100%; height: 400rpx; background: #F3ECE3; border-radius: 12rpx; }
-.image-hint { font-size: 22rpx; color: $text-light; text-align: center; margin-top: 8rpx; }
-.empty-mini { font-size: 24rpx; color: $text-light; background: #FFF9F2; border-radius: 12rpx; padding: 32rpx 24rpx; text-align: center; line-height: 1.6; }
-.re-upload { font-size: 26rpx; color: $primary; text-align: center; padding: 24rpx 0 4rpx; }
-.explanation-box { font-size: 26rpx; line-height: 1.7; color: $text-main; background: #FFF9F2; border-radius: 12rpx; padding: 20rpx; }
-.ai-note { font-size: 21rpx; color: $text-light; margin-top: 10rpx; line-height: 1.5; }
-.link { font-size: 24rpx; color: $primary; }
+.image-hint { font-size: 22rpx; color: #A79D94; text-align: center; margin-top: 8rpx; }
+.empty-mini { font-size: 24rpx; color: #A79D94; background: #FFF9F2; border-radius: 12rpx; padding: 32rpx 24rpx; text-align: center; line-height: 1.6; }
+.re-upload { font-size: 26rpx; color: #B87F6C; text-align: center; padding: 24rpx 0 4rpx; }
+.explanation-box { font-size: 26rpx; line-height: 1.7; color: #3D352F; background: #FFF9F2; border-radius: 12rpx; padding: 20rpx; }
+.ai-note { font-size: 21rpx; color: #A79D94; margin-top: 10rpx; line-height: 1.5; }
+.link { font-size: 24rpx; color: #B87F6C; }
 .knowledge-row { flex-wrap: wrap; }
-.k-tag { font-size: 24rpx; color: $primary; margin-right: 16rpx; }
-.confidence { font-size: 22rpx; color: $text-sub; margin-top: 20rpx; }
-.confidence-warn { color: $warning; }
+.k-tag { font-size: 24rpx; color: #B87F6C; margin-right: 16rpx; }
+.confidence { font-size: 22rpx; color: #7A7068; margin-top: 20rpx; }
+.confidence-warn { color: #C89A4B; }
 .section-title { font-size: 30rpx; font-weight: 600; margin-bottom: 24rpx; }
 .section-title.sub { font-size: 26rpx; margin-top: 24rpx; margin-bottom: 12rpx; }
 .btn-row { gap: 20rpx; }
@@ -318,16 +318,16 @@ export default {
 .cause-item { background: #F5F6F3; border-radius: 12rpx; padding: 16rpx 18rpx; margin-bottom: 14rpx; }
 .cause-item-head { display: flex; align-items: center; }
 .cause-type { font-size: 22rpx; color: #6F7B74; background: #E3E7E1; border-radius: 100rpx; padding: 4rpx 16rpx; }
-.cause-time { font-size: 20rpx; color: $text-light; margin-left: auto; }
-.cause-del { font-size: 30rpx; color: $text-light; margin-left: 16rpx; line-height: 1; }
-.cause-content { font-size: 24rpx; color: $text-main; line-height: 1.7; margin-top: 10rpx; white-space: pre-line; }
+.cause-time { font-size: 20rpx; color: #A79D94; margin-left: auto; }
+.cause-del { font-size: 30rpx; color: #A79D94; margin-left: 16rpx; line-height: 1; }
+.cause-content { font-size: 24rpx; color: #3D352F; line-height: 1.7; margin-top: 10rpx; white-space: pre-line; }
 .cause-add { margin-top: 16rpx; background: #FBF7F0; border-radius: 12rpx; padding: 16rpx; }
-.cause-type-pick { display: inline-block; font-size: 22rpx; color: #6F7B74; background: #fff; border: 1rpx solid $border; border-radius: 100rpx; padding: 8rpx 20rpx; }
-.cause-input { width: 100%; min-height: 120rpx; font-size: 24rpx; color: $text-main; margin-top: 12rpx; background: #fff; border-radius: 10rpx; padding: 14rpx; line-height: 1.6; box-sizing: border-box; }
+.cause-type-pick { display: inline-block; font-size: 22rpx; color: #6F7B74; background: #fff; border: 1rpx solid #EDE4DA; border-radius: 100rpx; padding: 8rpx 20rpx; }
+.cause-input { width: 100%; min-height: 120rpx; font-size: 24rpx; color: #3D352F; margin-top: 12rpx; background: #fff; border-radius: 10rpx; padding: 14rpx; line-height: 1.6; box-sizing: border-box; }
 .cause-add-btn { text-align: center; font-size: 24rpx; color: #6F7B74; background: #E3E7E1; border-radius: 100rpx; padding: 12rpx 0; margin-top: 12rpx; }
-.review-history { margin-top: 30rpx; border-top: 1rpx solid $border; padding-top: 10rpx; }
+.review-history { margin-top: 30rpx; border-top: 1rpx solid #EDE4DA; padding-top: 10rpx; }
 .review-row { display: flex; justify-content: space-between; padding: 12rpx 0; font-size: 24rpx; }
-.ok { color: $success; }
-.again { color: $warning; }
+.ok { color: #7C9F8B; }
+.again { color: #C89A4B; }
 .delete-btn { text-align: center; font-size: 28rpx; }
 </style>

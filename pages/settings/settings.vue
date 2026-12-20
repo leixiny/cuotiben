@@ -182,22 +182,22 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .page { padding-bottom: 60rpx; }
 .group-title { font-size: 30rpx; font-weight: 600; margin-bottom: 24rpx; }
-.switch-row { display: flex; align-items: center; padding: 10rpx 0 24rpx; border-bottom: 1rpx solid $border; }
+.switch-row { display: flex; align-items: center; padding: 10rpx 0 24rpx; border-bottom: 1rpx solid #EDE4DA; }
 .switch-label { font-size: 28rpx; }
-.switch-desc { font-size: 22rpx; color: $text-sub; margin-top: 6rpx; }
-.demo-note { font-size: 24rpx; color: $text-sub; line-height: 1.7; background: $primary-light; padding: 20rpx; border-radius: 12rpx; }
+.switch-desc { font-size: 22rpx; color: #7A7068; margin-top: 6rpx; }
+.demo-note { font-size: 24rpx; color: #7A7068; line-height: 1.7; background: #F7EBE4; padding: 20rpx; border-radius: 12rpx; }
 .save-btn { margin-top: 12rpx; }
-.menu-row { display: flex; align-items: center; padding: 24rpx 0; border-bottom: 1rpx solid $border; }
+.menu-row { display: flex; align-items: center; padding: 24rpx 0; border-bottom: 1rpx solid #EDE4DA; }
 .menu-row:last-child { border-bottom: none; }
 .menu-icon { font-size: 40rpx; margin-right: 20rpx; }
 .menu-label { font-size: 28rpx; }
-.menu-desc { font-size: 22rpx; color: $text-sub; margin-top: 6rpx; }
-.arrow { font-size: 40rpx; color: $text-light; }
+.menu-desc { font-size: 22rpx; color: #7A7068; margin-top: 6rpx; }
+.arrow { font-size: 40rpx; color: #A79D94; }
 .security-item { display: flex; padding: 14rpx 0; font-size: 24rpx; }
-.sec-k { width: 140rpx; color: $text-main; }
-.sec-v { flex: 1; color: $text-sub; line-height: 1.5; }
-.footer { text-align: center; color: $text-light; font-size: 22rpx; padding: 40rpx 0; }
+.sec-k { width: 140rpx; color: #3D352F; }
+.sec-v { flex: 1; color: #7A7068; line-height: 1.5; }
+.footer { text-align: center; color: #A79D94; font-size: 22rpx; padding: 40rpx 0; }
 </style>

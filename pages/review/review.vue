@@ -231,14 +231,14 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .page { min-height: 100vh; padding-bottom: 60rpx; }
-.hero { background: $primary; padding: 40rpx 32rpx; color: #fff; border-radius: 0 0 40rpx 40rpx; }
+.hero { background: #B87F6C; padding: 40rpx 32rpx; color: #fff; border-radius: 0 0 40rpx 40rpx; }
 .hero-title { font-size: 40rpx; font-weight: 600; }
 .hero-sub { font-size: 24rpx; opacity: 0.85; margin-top: 8rpx; }
 .summary { margin-top: -40rpx; position: relative; z-index: 2; }
-.summary-num { font-size: 56rpx; font-weight: 600; color: $primary; }
-.summary-label { font-size: 24rpx; color: $text-sub; }
+.summary-num { font-size: 56rpx; font-weight: 600; color: #B87F6C; }
+.summary-label { font-size: 24rpx; color: #7A7068; }
 .start-btn { width: 240rpx; }
 .list { margin-top: 12rpx; }
 .item { padding: 28rpx; }
@@ -246,42 +246,42 @@ export default {
 .ellipsis-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .small { font-size: 22rpx; }
 .study { padding: 30rpx 24rpx; }
-.progress { text-align: center; color: $text-sub; font-size: 26rpx; margin-bottom: 20rpx; }
+.progress { text-align: center; color: #7A7068; font-size: 26rpx; margin-bottom: 20rpx; }
 .question-card { min-height: 200rpx; }
 .mb { margin-bottom: 24rpx; }
-.think-tip { font-size: 24rpx; color: $text-light; text-align: center; margin-top: 60rpx; }
+.think-tip { font-size: 24rpx; color: #A79D94; text-align: center; margin-top: 60rpx; }
 .answer-panel { margin-top: 20rpx; }
 .answer-card { padding: 28rpx; }
-.answer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16rpx; border-bottom: 1rpx solid $border; }
+.answer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16rpx; border-bottom: 1rpx solid #EDE4DA; }
 .answer-title { font-size: 28rpx; font-weight: 600; }
-.answer-note { font-size: 22rpx; color: $text-light; }
-.final-answer { font-size: 32rpx; font-weight: 600; line-height: 1.5; color: $primary-deep; margin-top: 16rpx; padding: 20rpx 24rpx; background: $primary-light; border-radius: 14rpx; }
-.explanation-box { font-size: 26rpx; line-height: 1.7; color: $text-main; background: #FFF9F2; border-radius: 12rpx; padding: 18rpx 20rpx; }
-.answer-label { font-size: 24rpx; color: $text-sub; margin-top: 24rpx; margin-bottom: 12rpx; }
+.answer-note { font-size: 22rpx; color: #A79D94; }
+.final-answer { font-size: 32rpx; font-weight: 600; line-height: 1.5; color: #8F5C4C; margin-top: 16rpx; padding: 20rpx 24rpx; background: #F7EBE4; border-radius: 14rpx; }
+.explanation-box { font-size: 26rpx; line-height: 1.7; color: #3D352F; background: #FFF9F2; border-radius: 12rpx; padding: 18rpx 20rpx; }
+.answer-label { font-size: 24rpx; color: #7A7068; margin-top: 24rpx; margin-bottom: 12rpx; }
 .knowledge-row { flex-wrap: wrap; }
-.k-tag { font-size: 24rpx; color: $primary; margin-right: 16rpx; }
+.k-tag { font-size: 24rpx; color: #B87F6C; margin-right: 16rpx; }
 .cause-list { margin-top: 4rpx; }
 .cause-item { background: #F5F6F3; border-radius: 12rpx; padding: 16rpx 18rpx; margin-bottom: 14rpx; }
 .cause-item-head { display: flex; align-items: center; }
 .cause-type { font-size: 22rpx; color: #6F7B74; background: #E3E7E1; border-radius: 100rpx; padding: 4rpx 16rpx; }
-.cause-time { font-size: 20rpx; color: $text-light; margin-left: auto; }
-.cause-del { font-size: 30rpx; color: $text-light; margin-left: 16rpx; line-height: 1; }
-.cause-content { font-size: 24rpx; color: $text-main; line-height: 1.7; margin-top: 10rpx; white-space: pre-line; }
+.cause-time { font-size: 20rpx; color: #A79D94; margin-left: auto; }
+.cause-del { font-size: 30rpx; color: #A79D94; margin-left: 16rpx; line-height: 1; }
+.cause-content { font-size: 24rpx; color: #3D352F; line-height: 1.7; margin-top: 10rpx; white-space: pre-line; }
 .cause-empty { font-size: 22rpx; }
 .cause-add { margin-top: 16rpx; background: #FBF7F0; border-radius: 12rpx; padding: 16rpx; }
-.cause-type-pick { display: inline-block; font-size: 22rpx; color: #6F7B74; background: #fff; border: 1rpx solid $border; border-radius: 100rpx; padding: 8rpx 20rpx; }
-.cause-input { width: 100%; min-height: 120rpx; font-size: 24rpx; color: $text-main; margin-top: 12rpx; background: #fff; border-radius: 10rpx; padding: 14rpx; line-height: 1.6; box-sizing: border-box; }
+.cause-type-pick { display: inline-block; font-size: 22rpx; color: #6F7B74; background: #fff; border: 1rpx solid #EDE4DA; border-radius: 100rpx; padding: 8rpx 20rpx; }
+.cause-input { width: 100%; min-height: 120rpx; font-size: 24rpx; color: #3D352F; margin-top: 12rpx; background: #fff; border-radius: 10rpx; padding: 14rpx; line-height: 1.6; box-sizing: border-box; }
 .cause-add-btn { text-align: center; font-size: 24rpx; color: #6F7B74; background: #E3E7E1; border-radius: 100rpx; padding: 12rpx 0; margin-top: 12rpx; }
 .open-btn { display: flex; align-items: center; height: 96rpx; padding: 0 24rpx; background: #F8F2EB; border-radius: 12rpx; margin-top: 20rpx; }
 .open-icon { font-size: 36rpx; margin-right: 20rpx; }
-.open-text { flex: 1; font-size: 28rpx; color: $text-main; }
-.open-arrow { font-size: 40rpx; color: $text-light; }
+.open-text { flex: 1; font-size: 28rpx; color: #3D352F; }
+.open-arrow { font-size: 40rpx; color: #A79D94; }
 .action { margin-top: 20rpx; }
 .grade-row { display: flex; margin-top: 24rpx; gap: 16rpx; }
 .grade-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 120rpx; border-radius: 16rpx; font-size: 26rpx; font-weight: 500; }
 .grade-ic { font-size: 36rpx; line-height: 1; margin-bottom: 8rpx; }
-.grade-red { background: #FAEAE5; color: $danger; }
+.grade-red { background: #FAEAE5; color: #C47568; }
 .grade-yellow { background: #FBF1DE; color: #A97C37; }
-.grade-green { background: #E7EFE9; color: $success; }
-.quit { text-align: center; color: $text-light; font-size: 24rpx; margin-top: 30rpx; }
+.grade-green { background: #E7EFE9; color: #7C9F8B; }
+.quit { text-align: center; color: #A79D94; font-size: 24rpx; margin-top: 30rpx; }
 </style>

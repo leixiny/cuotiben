@@ -156,19 +156,19 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .page { padding: 24rpx; }
-.tip { font-size: 24rpx; color: $text-sub; line-height: 1.6; margin-bottom: 20rpx; }
+.tip { font-size: 24rpx; color: #7A7068; line-height: 1.6; margin-bottom: 20rpx; }
 .stage-wrap { width: 100%; }
 .stage { position: relative; width: 100%; background: #111; overflow: hidden; border-radius: 12rpx; }
 .img { width: 100%; display: block; }
 .box {
-  position: absolute; border: 4rpx solid $primary; box-sizing: border-box;
+  position: absolute; border: 4rpx solid #B87F6C; box-sizing: border-box;
   box-shadow: 0 0 0 2000rpx rgba(0,0,0,0.5);
 }
 .handle {
   position: absolute; width: 36rpx; height: 36rpx; background: #fff;
-  border: 4rpx solid $primary; border-radius: 6rpx; box-sizing: border-box;
+  border: 4rpx solid #B87F6C; border-radius: 6rpx; box-sizing: border-box;
 }
 .handle.nw { left: -20rpx; top: -20rpx; }
 .handle.ne { right: -20rpx; top: -20rpx; }
@@ -176,5 +176,5 @@ export default {
 .handle.se { right: -20rpx; bottom: -20rpx; }
 .off-canvas { position: fixed; left: -9999rpx; top: -9999rpx; width: 10rpx; height: 10rpx; }
 .second { margin-top: 20rpx; }
-.cancel { text-align: center; color: $text-light; font-size: 26rpx; padding: 28rpx 0; }
+.cancel { text-align: center; color: #A79D94; font-size: 26rpx; padding: 28rpx 0; }
 </style>
