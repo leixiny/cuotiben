@@ -8,7 +8,7 @@
 
 真机运行：手机开开发者模式与 USB 调试，数据线连接 → 运行 → 运行到手机。
 
-AI 识别默认对接内置的 DeepSeek 视觉服务（deepseek-flash，OpenAI 兼容接口），使用者无需填写密钥。打包前由开发者在本机把密钥填入 `utils/config.js` 的 `BUILTIN.apiKey`（以及 `preview.html` 中的 `BUILTIN.apiKey` 如需预览），打包后 APK 即开箱即用；**含明文密钥的文件不要提交到 Git 仓库**，仓库中该字段保持为空。内置密钥写入后强制走真实识别、关闭演示模式；未写入时回到演示模式（手动填写，不联网）。若要临时改用其他视觉模型，可在设置页关闭演示模式后自行填写接口地址、模型名和密钥。当前预置可选：DeepSeek、通义千问 qwen-vl、OpenAI。
+AI 识别默认对接内置的 DeepSeek 视觉服务（deepseek-flash，OpenAI 兼容接口），使用者无需填写密钥。打包前在本机把密钥存入 `local-key.txt`（已被 `.gitignore` 忽略），运行 `node scripts/apply-key.js` 注入 `utils/config.js` 与 `preview.html`，再打包 APK 即开箱即用；打包完成后运行 `node scripts/apply-key.js --clear` 清空代码中的密钥。**含明文密钥的文件绝不提交到 Git 仓库**，仓库中 `BUILTIN.apiKey` 保持为空。内置密钥写入后强制走真实识别、关闭演示模式；未写入时回到演示模式（手动填写，不联网）。若要临时改用其他视觉模型，可在设置页关闭演示模式后自行填写接口地址、模型名和密钥。当前预置可选：DeepSeek、通义千问 qwen-vl、OpenAI。
 
 ## 应用图标
 
