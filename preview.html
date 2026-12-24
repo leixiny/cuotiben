@@ -95,9 +95,9 @@ textarea.form-input{min-height:100px;resize:none;line-height:1.5}
 .subject-cover{position:relative;height:96px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .subject-cover::before{content:'';position:absolute;left:-38px;bottom:-50px;width:120px;height:120px;border:14px solid rgba(255,255,255,.20);border-radius:50%;z-index:0}
 .subject-cover::after{content:'';position:absolute;right:14px;top:-22px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);z-index:0}
-.sticker-sheet{position:relative;z-index:1;width:142px;height:70px;border-radius:21px 24px 20px 23px;background:linear-gradient(160deg,#FFFDF8 0%,#F6F5F0 100%);border:3px solid rgba(255,255,255,.96);box-shadow:0 5px 0 rgba(120,132,124,.16),0 8px 14px rgba(100,104,96,.14);transform:rotate(-2deg);display:flex;align-items:center;justify-content:center}
+.sticker-sheet{position:relative;z-index:1;width:142px;height:70px;border-radius:21px 24px 20px 23px;background:linear-gradient(160deg,#FFFDF8 0%,#F6F5F0 100%);border:3px solid rgba(255,255,255,.96);box-shadow:0 3px 0 rgba(120,132,124,.10),0 7px 12px rgba(100,104,96,.12);transform:rotate(-2deg);display:flex;align-items:center;justify-content:center}
 .sticker-sheet::before{content:'';position:absolute;top:-6px;right:-6px;bottom:-6px;left:-6px;border:1px dashed rgba(126,138,132,.45);border-radius:25px}
-.sticker-word{position:relative;z-index:3;max-width:124px;color:#6F7B74;font-weight:800;letter-spacing:2px;line-height:1.1;text-align:center;white-space:nowrap;-webkit-text-stroke:1px #FFFDF8;text-shadow:0 2px 0 #fff,0 3px 0 rgba(126,138,132,.28),0 5px 7px rgba(100,104,96,.14)}
+.sticker-word{position:relative;z-index:3;max-width:124px;color:#6F7B74;font-weight:800;letter-spacing:2px;line-height:1.1;text-align:center;white-space:nowrap;text-shadow:0 1px 4px rgba(100,104,96,.18)}
 .sticker-symbol{position:absolute;z-index:2;font-weight:600;line-height:1}
 .sticker-symbol-a{left:10px;top:7px;font-size:15px;color:#95A6A0}
 .sticker-symbol-b{right:11px;top:8px;font-size:12px;color:#B2A894}
@@ -107,7 +107,13 @@ textarea.form-input{min-height:100px;resize:none;line-height:1.5}
 .cover-check{position:absolute;z-index:4;right:9px;top:9px;width:20px;height:20px;border-radius:50%;background:#D6A9A1;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
 .subject-meta{display:flex;align-items:center;justify-content:space-between;padding:9px 12px}
 .subject-name{font-size:14px;color:var(--text-main);font-weight:500}
+.subject-meta-right{display:flex;align-items:center}
 .subject-count{font-size:11px;color:var(--text-light)}
+.subject-arrow{font-size:15px;color:var(--primary-deep);margin-left:4px;line-height:1}
+.subject-head{padding:22px 16px 18px;background:linear-gradient(112deg,#DFE8E1 0%,#EFE3D5 52%,#F4DACE 100%);border-radius:0 0 24px 24px;color:#4A3F38}
+.subject-head-title{font-size:22px;font-weight:600}
+.subject-head-sub{font-size:12px;opacity:.72;margin-top:4px}
+.subject-head-back{display:inline-block;margin-top:14px;font-size:12px;color:var(--primary-deep);cursor:pointer}
 .list{margin-top:10px}
 .group-head{display:flex;align-items:center;justify-content:space-between;margin:12px 18px 2px;padding-left:4px}
 .group-name{font-size:13px;font-weight:600;color:var(--primary-deep)}
@@ -196,6 +202,14 @@ textarea.form-input{min-height:100px;resize:none;line-height:1.5}
 .sw:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .sw.on:after{left:21px}
 .demo-note{font-size:12px;color:var(--text-sub);line-height:1.7;background:var(--primary-light);padding:10px;border-radius:6px}
+.builtin-box{background:#F1F4F0;border:1px solid #E3E9E1;border-radius:8px;padding:12px}
+.builtin-head{display:flex;align-items:center;margin-bottom:10px}
+.builtin-check{width:20px;height:20px;border-radius:50%;background:#8FA397;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;margin-right:7px}
+.builtin-title{font-size:14px;font-weight:600;color:#4F5B53}
+.builtin-row{display:flex;padding:4px 0;font-size:12px}
+.builtin-k{width:60px;color:#7A847C}
+.builtin-v{flex:1;color:#3D463F}
+.builtin-note{font-size:11px;color:#7A847C;line-height:1.6;margin-top:7px;padding-top:7px;border-top:1px solid #E3E9E1}
 .save-btn{margin-top:6px}
 .menu-row{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
 .menu-row:last-child{border-bottom:none}
@@ -319,6 +333,9 @@ function getK(){return JSON.parse(localStorage.getItem(K.k)||'[]')}
 function setK(v){localStorage.setItem(K.k,JSON.stringify(v))}
 function getR(){return JSON.parse(localStorage.getItem(K.r)||'[]')}
 function setR(v){localStorage.setItem(K.r,JSON.stringify(v))}
+var BUILTIN={provider:'deepseek',endpoint:'https://api.deepseek.com/chat/completions',model:'deepseek-flash',apiKey:''};
+function builtinActive(){return !!(BUILTIN.apiKey&&BUILTIN.endpoint)}
+function effCfg(){return builtinActive()?Object.assign({},BUILTIN):getCfg()}
 function getCfg(){return JSON.parse(localStorage.getItem(K.c)||'{}')}
 function setCfg(v){localStorage.setItem(K.c,JSON.stringify(v))}
 function uid(){return Date.now()+Math.floor(Math.random()*1000)}
@@ -329,7 +346,7 @@ function fmtDate(s){return s?String(s).slice(0,16).replace('T',' '):''}
 var state={stack:[{page:'index'}],keyword:'',subject:'全部',dateFilter:'',draft:null,detailId:null,study:null,imgTarget:'question',uploadDetailId:null};
 seed();
 
-var titles={index:'温故',add:'录入错题',detail:'错题详情',review:'复习计划',knowledge:'知识点',settings:'设置'};
+var titles={index:'温故',add:'录入错题',detail:'错题详情',subject:'科目错题',review:'复习计划',knowledge:'知识点',settings:'设置'};
 var NAV_ICONS={
   book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.7-.9 5.2-.6 8 1v13c-2.8-1.6-5.3-1.9-8-1V5.5Z"/><path d="M20 5.5c-2.7-.9-5.2-.6-8 1v13c2.8-1.6 5.3-1.9 8-1V5.5Z"/></svg>',
   review:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="13" height="12" rx="2.4"/><path d="M7 8.5h6M7 11.8h4"/><circle cx="17.5" cy="16.8" r="3.2"/><path d="M17.5 14.8v2l1.4 1"/></svg>',
@@ -351,6 +368,7 @@ function render(){renderJump();renderNav();renderTab();var c=cur();var el=docume
  if(c.page==='index')el.innerHTML=viewIndex();
  else if(c.page==='add')el.innerHTML=viewAdd();
  else if(c.page==='detail')el.innerHTML=viewDetail();
+ else if(c.page==='subject')el.innerHTML=viewSubject();
  else if(c.page==='review')el.innerHTML=viewReview();
  else if(c.page==='knowledge')el.innerHTML=viewKnowledge();
  else if(c.page==='settings')el.innerHTML=viewSettings();
@@ -388,15 +406,26 @@ function viewIndex(){
  var grid=all.map(function(x){
   var c=coverOf(x);
   var n=x==='全部'?l.length:l.filter(function(v){return (String(v.subject||'其他').trim()||'其他')===x}).length;
-  return '<div class="subject-card '+(state.subject===x?'selected':'')+'" data-subject="'+esc(x)+'"><div class="subject-cover" style="background:'+c.bg+'"><div class="sticker-sheet"><span class="sticker-symbol sticker-symbol-a">'+esc(c.mark)+'</span><span class="sticker-symbol sticker-symbol-b">✦</span><span class="sticker-symbol sticker-symbol-c">✎</span><span class="sticker-symbol sticker-symbol-d">▱</span><span class="sticker-badge">学</span><span class="sticker-word" style="font-size:'+c.fontSize+'">'+esc(c.short)+'</span></div>'+(state.subject===x?'<span class="cover-check">✓</span>':'')+'</div><div class="subject-meta"><span class="subject-name">'+esc(x)+'</span><span class="subject-count">'+n+' 道</span></div></div>'
+  return '<div class="subject-card '+(state.subject===x?'selected':'')+'" data-subject="'+esc(x)+'"><div class="subject-cover" style="background:'+c.bg+'"><div class="sticker-sheet"><span class="sticker-symbol sticker-symbol-a">'+esc(c.mark)+'</span><span class="sticker-symbol sticker-symbol-b">✦</span><span class="sticker-symbol sticker-symbol-c">✎</span><span class="sticker-symbol sticker-symbol-d">▱</span><span class="sticker-badge">学</span><span class="sticker-word" style="font-size:'+c.fontSize+'">'+esc(c.short)+'</span></div>'+(state.subject===x?'<span class="cover-check">✓</span>':'')+'</div><div class="subject-meta"><span class="subject-name">'+esc(x)+'</span><span class="subject-meta-right"><span class="subject-count">'+n+' 道</span><span class="subject-arrow">›</span></span></div></div>'
  }).join('');
  var more=state.subject==='全部'?'共 '+(all.length-1)+' 类':'查看全部 ›';
- var subjectSection='<div class="subject-section"><div class="section-head"><div class="section-title"><span class="section-bar"></span><span>科目分类</span></div><span class="section-more" data-subject="全部">'+more+'</span></div><div class="subject-grid">'+grid+'</div></div>';
+ var subjectSection='<div class="subject-section"><div class="section-head"><div class="section-title"><span class="section-bar"></span><span>科目分类</span></div><span class="section-more" data-act="resetSubject">'+more+'</span></div><div class="subject-grid">'+grid+'</div></div>';
  var dateRow='<div class="date-filter"><span class="date-filter-label">录入日期</span><input type="date" id="dateFilter" class="date-filter-value" value="'+esc(state.dateFilter)+'"><span class="date-filter-clear" data-act="clearDate" style="display:'+(state.dateFilter?'block':'none')+'">清除</span></div>';
  return '<div class="hero"><div class="hero-title">温故错题本</div><div class="hero-sub">拍照录入 · AI 归类 · 间隔复习</div><div class="hero-stats"><div class="stat"><span class="stat-num">'+s.total+'</span><span class="stat-label">总错题</span></div><div class="stat"><span class="stat-num">'+s.pending+'</span><span class="stat-label">待掌握</span></div><div class="stat"><span class="stat-num">'+s.mastered+'</span><span class="stat-label">已掌握</span></div></div></div>'+
  '<div class="toolbar"><div class="search-box"><span class="search-icon"><i class="search-icon-handle"></i></span><input id="searchInput" class="search-input" placeholder="搜索题干或知识点" value="'+esc(state.keyword)+'"><span class="search-clear" data-act="clearSearch" style="display:'+(state.keyword?'block':'none')+'">×</span></div>'+dateRow+'</div>'+
  subjectSection+
  '<div class="list" id="listArea">'+indexListHtml()+'</div><div class="fab" data-act="goAdd"><span class="fab-plus">＋</span></div>';
+}
+function viewSubject(){
+ var s=cur().subject||'全部';
+ var l=getM().filter(function(x){return s==='全部'||(String(x.subject||'其他').trim()||'其他')===s});
+ l=sortByEntry(l);
+ var head='<div class="subject-head"><div class="subject-head-title">'+esc(s)+'</div><div class="subject-head-sub">共 '+l.length+' 道错题</div><div class="subject-head-back" data-act="back">‹ 返回全部分类</div></div>';
+ if(!l.length)return head+'<div class="empty"><div class="empty-icon">📷</div><div class="empty-title">这个科目还没有错题</div><div class="empty-desc">返回首页，点右下角拍照录入一道吧</div></div>';
+ return head+'<div class="list">'+l.map(function(x){
+  var tag=x.mastery?'<span class="tag tag-green">已掌握</span>':(x.confidence<.7?'<span class="tag tag-orange">待确认</span>':'');
+  return '<div class="card item" data-open="'+x.id+'"><div class="row between"><div class="row"><span class="tag tag-gray">'+esc(x.qtype)+'</span>'+tag+'</div><span class="light date">录入 '+shortDate(x.entry_date||x.created_at)+'</span></div><div class="question ellipsis-2">'+esc(x.question)+'</div><div class="row knowledge-row">'+x.knowledge.map(function(v){return '<span class="k-tag">#'+esc(v)+'</span>'}).join('')+'</div></div>'
+ }).join('')+'</div>'
 }
 function updateSearch(){
  var la=document.getElementById('listArea');if(la)la.innerHTML=indexListHtml();
@@ -414,7 +443,7 @@ function viewAdd(){
   '<div class="picker picker-analysis" data-act="chooseImage" data-target="analysis"><div class="picker-icon">📝</div><div class="picker-title">拍照上传答案或讲解</div><div class="picker-desc">拍下标准答案、老师板书或解题过程，复习时可查看</div></div>';
  var result;
  if(!d.recognized){
-  result='<div class="hint">照片确认后，点下方按钮只识别裁剪框内的这一道题。未接入接口时可直接点「手动填写」，所有字段都能改，以你保存的内容为准。</div><div class="btn-primary" data-act="recognize">开始 AI 识别</div><div class="btn-ghost re-btn" data-act="manualFill">手动填写</div>';
+  result='<div class="hint">照片确认后，点下方按钮只识别裁剪框内的这一道题。浏览器预览不发起真实识别请求，点「手动填写」录入；所有字段都能改，以你保存的内容为准。真实识别请在打包后的 APK 中使用。</div><div class="btn-primary" data-act="recognize">开始 AI 识别</div><div class="btn-ghost re-btn" data-act="manualFill">手动填写</div>';
  }else{
   var box=d.notice?'<div class="demo-box"><div class="demo-title">未接入识别接口</div><div class="demo-desc">'+esc(d.notice)+'</div></div>':
    d.needConfirm?'<div class="warn-box"><div class="warn-title">识别把握不大，请确认以下内容</div><div class="warn-desc">图片可能模糊或超出范围。请核对题干，并填写科目、确认题型和知识点后再保存。你没有输入的内容会保留。</div></div>':
@@ -517,11 +546,14 @@ function viewKnowledge(){
 }
 
 function viewSettings(){
- var cfg=getCfg(),s=stats();
+ var cfg=effCfg(),builtin=builtinActive(),s=stats();
  var lines=Object.keys(s.bySubject).map(function(k){return k+'：'+s.bySubject[k]+' 道'}).join('\n');
- var sec=[['摄像头','仅在拍照时调用，不后台常开'],['本地存储','只读写应用自身数据目录，不扫描其他文件'],['网络','仅 AI 识别时连接；演示模式完全离线'],['不申请','通讯录、位置、麦克风等无关权限'],['数据去向','历史错题只存本机；只发送当前题目图片用于识别']].map(function(x){return '<div class="security-item"><span class="sec-k">'+x[0]+'</span><span class="sec-v">'+x[1]+'</span></div>'}).join('');
- return '<div class="card"><div class="group-title">AI 识别设置</div><div class="switch-row"><div class="grow"><div class="switch-label">演示模式</div><div class="switch-desc">开启后使用内置示例识别，不调用接口</div></div><div class="sw '+(cfg.demoMode?'on':'')+'" data-act="toggleDemo"></div></div>'+
-  (cfg.demoMode?'<div class="demo-note">演示模式已开启：拍照后点「手动填写」自行录入，不会生成与照片无关的题目。关闭后可填入自己的 API Key，真机工程即可真实识别。</div>':'<div class="demo-note">真实模式：浏览器预览外壳不发起网络请求，请在 HBuilderX 真机环境填写 API Key。</div>')+'</div>'+
+ var sec=[['摄像头','仅在拍照时调用，不后台常开'],['本地存储','只读写应用自身数据目录，不扫描其他文件'],['网络','仅 AI 识别时连接，只发送当前题目图片'],['不申请','通讯录、位置、麦克风等无关权限'],['数据去向','历史错题只存本机；只发送当前题目图片用于识别']].map(function(x){return '<div class="security-item"><span class="sec-k">'+x[0]+'</span><span class="sec-v">'+x[1]+'</span></div>'}).join('');
+ var aiCard=builtin
+  ? '<div class="card"><div class="group-title">AI 识别设置</div><div class="builtin-box"><div class="builtin-head"><span class="builtin-check">✓</span><span class="builtin-title">识别服务已内置</span></div><div class="builtin-row"><span class="builtin-k">服务商</span><span class="builtin-v">'+(cfg.provider==='deepseek'?'DeepSeek':cfg.provider==='qwen'?'通义千问 qwen-vl':esc(cfg.provider))+'</span></div><div class="builtin-row"><span class="builtin-k">模型</span><span class="builtin-v">'+esc(cfg.model)+'</span></div><div class="builtin-note">识别服务由开发者统一配置，无需填写 API Key。拍照后即可直接识别，所有字段仍可手动修正。</div></div></div>'
+  : '<div class="card"><div class="group-title">AI 识别设置</div><div class="switch-row"><div class="grow"><div class="switch-label">演示模式</div><div class="switch-desc">开启后使用内置示例识别，不调用接口</div></div><div class="sw '+(cfg.demoMode?'on':'')+'" data-act="toggleDemo"></div></div>'+
+   (cfg.demoMode?'<div class="demo-note">演示模式已开启：拍照后点「手动填写」自行录入，不会生成与照片无关的题目。</div>':'<div class="demo-note">真实模式：浏览器预览外壳不发起网络请求，请在 HBuilderX 真机工程配置。</div>')+'</div>';
+ return aiCard+
  '<div class="card"><div class="group-title">数据管理</div>'+
   '<div class="menu-row" data-act="exportData"><span class="menu-icon">📤</span><div class="grow"><div class="menu-label">导出数据</div><div class="menu-desc">打包所有错题、知识点和复习记录</div></div><span class="arrow">›</span></div>'+
   '<div class="menu-row" data-act="importData"><span class="menu-icon">📥</span><div class="grow"><div class="menu-label">导入数据</div><div class="menu-desc">从备份文件恢复数据</div></div><span class="arrow">›</span></div>'+
@@ -616,7 +648,7 @@ function modal(opt){var o=document.getElementById('overlay');var input=opt.edita
  o.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-m');var val=opt.editable?(document.getElementById('modalInput')||{}).value:null;o.innerHTML='';if(v==='ok'&&opt.onOk)opt.onOk(val)}});
 }
 
-var MANUAL_NOTICE='当前是浏览器预览外壳，不会调用真实的图片识别接口，因此不会生成可能与照片无关的题目。请手动填写下方信息；在 HBuilderX 真机工程里关闭演示模式并填好 API Key 后，即可自动识别裁剪区域内的这道题。';
+var MANUAL_NOTICE='已切换为手动填写。照片已保留，请填写题干、科目、答案等信息后保存；也可以点「开始识别」由系统自动填写。';
 function manualFill(){
  var d=state.draft;
  if(!d.image&&!d.question){d.errorMsg='请先拍照或输入题干';render();return}
@@ -648,7 +680,7 @@ function saveMistake(){
 
 document.addEventListener('click',function(e){
  var j=e.target.closest('[data-jump]');if(j){var p=j.getAttribute('data-jump');if(p==='detail'){var l=getM();push('detail',l.length?l[0].id:null)}else if(p==='add'){state.draft=null;push('add')}else goTab(p);return}
- var sb=e.target.closest('[data-subject]');if(sb){state.subject=sb.getAttribute('data-subject');render();return}
+ var sb=e.target.closest('[data-subject]');if(sb){var s=sb.getAttribute('data-subject');state.stack.push({page:'subject',subject:s});render();return}
  var op=e.target.closest('[data-open]');if(op){push('detail',op.getAttribute('data-open'));return}
  var dk=e.target.closest('[data-delkp]');if(dk){var id=dk.getAttribute('data-delkp');modal({title:'删除知识点',content:'只删除知识点标签，不影响已录入的错题。确认删除？',onOk:function(){setK(getK().filter(function(x){return String(x.id)!==String(id)}));render();toast('已删除')}});return}
  var a=e.target.closest('[data-act]');if(a)handleAct(a.getAttribute('data-act'),a.getAttribute('data-target'),a);
@@ -658,6 +690,7 @@ function handleAct(act,target,el){
  if(act==='back'){back();return}
  if(act==='clearSearch'){state.keyword='';render();return}
  if(act==='clearDate'){state.dateFilter='';render();return}
+ if(act==='resetSubject'){state.subject='全部';render();return}
  if(act==='goAdd'){state.draft=null;push('add');return}
  if(act==='chooseImage'){
   state.imgTarget=(target==='analysis'?'analysis':'question');state.uploadDetailId=null;

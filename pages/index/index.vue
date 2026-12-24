@@ -42,7 +42,7 @@
           <text class="section-bar"></text>
           <text>科目分类</text>
         </view>
-        <text class="section-more" @tap="onSubject('全部')">{{ subject === '全部' ? '共 ' + (subjects.length - 1) + ' 类' : '查看全部 ›' }}</text>
+        <text class="section-more" @tap="resetSubject">{{ subject === '全部' ? '共 ' + (subjects.length - 1) + ' 类' : '查看全部 ›' }}</text>
       </view>
       <view class="subject-grid">
         <view
@@ -65,7 +65,10 @@
           </view>
           <view class="subject-meta">
             <text class="subject-name">{{ s }}</text>
-            <text class="subject-count">{{ subjectCount(s) }} 道</text>
+            <view class="subject-meta-right">
+              <text class="subject-count">{{ subjectCount(s) }} 道</text>
+              <text class="subject-arrow">›</text>
+            </view>
           </view>
         </view>
       </view>
@@ -210,7 +213,10 @@ export default {
       this.applyFilter()
     },
     onSubject(s) {
-      this.subject = s
+      uni.navigateTo({ url: '/pages/subject/subject?subject=' + encodeURIComponent(s) })
+    },
+    resetSubject() {
+      this.subject = '全部'
       this.applyFilter()
     },
     coverOf(s) {
@@ -330,7 +336,7 @@ export default {
   border-radius: 42rpx 48rpx 40rpx 46rpx;
   background: linear-gradient(160deg, #FFFDF8 0%, #F6F5F0 100%);
   border: 5rpx solid rgba(255,255,255,0.96);
-  box-shadow: 0 10rpx 0 rgba(120,132,124,0.16), 0 16rpx 28rpx rgba(100,104,96,0.14);
+  box-shadow: 0 6rpx 0 rgba(120,132,124,0.10), 0 14rpx 24rpx rgba(100,104,96,0.12);
   transform: rotate(-2deg);
   display: flex; align-items: center; justify-content: center;
 }
@@ -343,8 +349,7 @@ export default {
   position: relative; z-index: 3; max-width: 250rpx;
   color: #6F7B74; font-weight: 800; letter-spacing: 4rpx; line-height: 1.1;
   text-align: center; white-space: nowrap;
-  -webkit-text-stroke: 2rpx #FFFDF8;
-  text-shadow: 0 3rpx 0 #fff, 0 6rpx 0 rgba(126,138,132,0.28), 0 10rpx 14rpx rgba(100,104,96,0.14);
+  text-shadow: 0 2rpx 8rpx rgba(100,104,96,0.18);
 }
 .sticker-symbol { position: absolute; z-index: 2; font-weight: 600; line-height: 1; }
 .sticker-symbol-a { left: 20rpx; top: 14rpx; font-size: 30rpx; color: #95A6A0; }
@@ -369,7 +374,9 @@ export default {
   padding: 18rpx 24rpx;
 }
 .subject-name { font-size: 28rpx; color: #3D352F; font-weight: 500; }
+.subject-meta-right { display: flex; align-items: center; }
 .subject-count { font-size: 22rpx; color: #A79D94; }
+.subject-arrow { font-size: 30rpx; color: #B87F6C; margin-left: 8rpx; line-height: 1; }
 .list { margin-top: 20rpx; }
 .group-head {
   display: flex; align-items: center; justify-content: space-between;

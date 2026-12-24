@@ -43,7 +43,7 @@
       </view>
 
       <view v-if="!recognized">
-        <view class="hint">照片确认后，点下方按钮只识别裁剪框内的这一道题。未接入接口时可直接点「手动填写」，所有字段都能改，以你保存的内容为准。</view>
+        <view class="hint">照片确认后，点下方按钮只识别裁剪框内的这一道题。识别结果均可手动修正，以你保存的内容为准；也可直接点「手动填写」自行录入。</view>
         <view class="btn-primary" @tap="doRecognize">开始 AI 识别</view>
         <view class="btn-ghost re-btn" @tap="manualFill">手动填写</view>
       </view>
@@ -286,7 +286,7 @@ export default {
       this.recognized = true
       this.needConfirm = true
       this.confidence = 0
-      this.notice = '当前是演示模式，预览不会调用真实的图片识别接口，因此不会生成可能与照片无关的题目。请手动填写下方信息；在设置中关闭演示模式并填好 API Key 后，即可自动识别裁剪区域内的这道题。'
+      this.notice = '已切换为手动填写。照片已保留，请填写题干、科目、答案等信息后保存；也可以点「开始识别」由系统自动填写。'
       this.errorMsg = ''
     },
     doRecognize() {

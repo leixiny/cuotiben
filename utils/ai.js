@@ -86,17 +86,14 @@ function request(cfg, messages) {
     uni.request({
       url: cfg.endpoint,
       method: 'POST',
-      timeout: 30000,
+      timeout: 60000,
       header: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + cfg.apiKey
       },
-      data: {
-        model: cfg.model,
-        messages,
-        temperature: 0.1,
-        max_tokens: 800
-      },
+      data: cfg.provider === 'deepseek'
+        ? { model: cfg.model, messages }
+        : { model: cfg.model, messages, temperature: 0.1, max_tokens: 800 },
       success: res => {
         const data = res.data
         if (res.statusCode !== 200) {

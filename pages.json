@@ -38,6 +38,14 @@
       }
     },
     {
+      "path": "pages/subject/subject",
+      "style": {
+        "navigationBarTitleText": "科目错题",
+        "navigationBarBackgroundColor": "#FFFCF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
       "path": "pages/knowledge/knowledge",
       "style": {
         "navigationBarTitleText": "知识点",

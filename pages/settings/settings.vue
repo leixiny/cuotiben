@@ -2,38 +2,51 @@
   <view class="page">
     <view class="card">
       <view class="group-title">AI 识别设置</view>
-      <view class="switch-row">
-        <view class="grow">
-          <view class="switch-label">演示模式</view>
-          <view class="switch-desc">开启后不调用接口，识别改为手动填写，不会生成无关样题</view>
+
+      <view v-if="builtin" class="builtin-box">
+        <view class="builtin-head">
+          <text class="builtin-check">✓</text>
+          <text class="builtin-title">识别服务已内置</text>
         </view>
-        <switch :checked="cfg.demoMode" @change="onDemo" color="#B87F6C" />
+        <view class="builtin-row"><text class="builtin-k">服务商</text><text class="builtin-v">{{ cfg.provider === 'deepseek' ? 'DeepSeek' : cfg.provider === 'qwen' ? '通义千问 qwen-vl' : cfg.provider }}</text></view>
+        <view class="builtin-row"><text class="builtin-k">模型</text><text class="builtin-v">{{ cfg.model }}</text></view>
+        <view class="builtin-note">识别服务由开发者统一配置，无需填写 API Key。拍照后即可直接识别，所有字段仍可手动修正。</view>
       </view>
 
-      <view v-if="!cfg.demoMode">
-        <view class="form-item">
-          <text class="form-label">服务商</text>
-          <picker :range="providerLabels" :value="providerIdx" @change="onProvider">
-            <view class="form-input">{{ currentProviderLabel }}</view>
-          </picker>
+      <block v-else>
+        <view class="switch-row">
+          <view class="grow">
+            <view class="switch-label">演示模式</view>
+            <view class="switch-desc">开启后不调用接口，识别改为手动填写，不会生成无关样题</view>
+          </view>
+          <switch :checked="cfg.demoMode" @change="onDemo" color="#B87F6C" />
         </view>
-        <view class="form-item">
-          <text class="form-label">接口地址</text>
-          <input class="form-input" v-model="cfg.endpoint" placeholder="https://..." />
+
+        <view v-if="!cfg.demoMode">
+          <view class="form-item">
+            <text class="form-label">服务商</text>
+            <picker :range="providerLabels" :value="providerIdx" @change="onProvider">
+              <view class="form-input">{{ currentProviderLabel }}</view>
+            </picker>
+          </view>
+          <view class="form-item">
+            <text class="form-label">接口地址</text>
+            <input class="form-input" v-model="cfg.endpoint" placeholder="https://..." />
+          </view>
+          <view class="form-item">
+            <text class="form-label">模型名称</text>
+            <input class="form-input" v-model="cfg.model" placeholder="例如 qwen-vl-max" />
+          </view>
+          <view class="form-item">
+            <text class="form-label">API Key</text>
+            <input class="form-input" v-model="cfg.apiKey" password placeholder="仅保存在本机" />
+          </view>
+          <view class="btn-primary save-btn" @tap="saveConfig">保存设置</view>
         </view>
-        <view class="form-item">
-          <text class="form-label">模型名称</text>
-          <input class="form-input" v-model="cfg.model" placeholder="例如 qwen-vl-max" />
+        <view v-else class="demo-note">
+          演示模式已开启：拍照后不会调用识别接口，点「手动填写」自行录入题干、科目等信息，不会出现与照片无关的题目。关闭后可填入自己的 API Key 使用真实识别。
         </view>
-        <view class="form-item">
-          <text class="form-label">API Key</text>
-          <input class="form-input" v-model="cfg.apiKey" password placeholder="仅保存在本机" />
-        </view>
-        <view class="btn-primary save-btn" @tap="saveConfig">保存设置</view>
-      </view>
-      <view v-else class="demo-note">
-        演示模式已开启：拍照后不会调用识别接口，点「手动填写」自行录入题干、科目等信息，不会出现与照片无关的题目。关闭后可填入自己的 API Key 使用真实识别。
-      </view>
+      </block>
     </view>
 
     <view class="card">
@@ -68,7 +81,7 @@
       <view class="group-title">权限与安全说明</view>
       <view class="security-item"><text class="sec-k">摄像头</text><text class="sec-v">仅在拍照时调用，不后台常开</text></view>
       <view class="security-item"><text class="sec-k">本地存储</text><text class="sec-v">只读写应用自身数据目录，不扫描其他文件</text></view>
-      <view class="security-item"><text class="sec-k">网络</text><text class="sec-v">仅 AI 识别时连接；演示模式完全离线</text></view>
+      <view class="security-item"><text class="sec-k">网络</text><text class="sec-v">仅 AI 识别时连接，只发送当前题目图片</text></view>
       <view class="security-item"><text class="sec-k">不申请</text><text class="sec-v">通讯录、位置、麦克风等无关权限</text></view>
       <view class="security-item"><text class="sec-k">数据去向</text><text class="sec-v">历史错题只存本机；只发送当前题目图片用于识别</text></view>
     </view>
@@ -89,6 +102,7 @@ export default {
     }
   },
   computed: {
+    builtin() { return config.builtinActive() },
     providerLabels() { return this.providers.map(p => p.label) },
     providerIdx() {
       const i = this.providers.findIndex(p => p.id === this.cfg.provider)
@@ -189,6 +203,14 @@ export default {
 .switch-label { font-size: 28rpx; }
 .switch-desc { font-size: 22rpx; color: #7A7068; margin-top: 6rpx; }
 .demo-note { font-size: 24rpx; color: #7A7068; line-height: 1.7; background: #F7EBE4; padding: 20rpx; border-radius: 12rpx; }
+.builtin-box { background: #F1F4F0; border: 1rpx solid #E3E9E1; border-radius: 16rpx; padding: 24rpx; }
+.builtin-head { display: flex; align-items: center; margin-bottom: 20rpx; }
+.builtin-check { width: 40rpx; height: 40rpx; border-radius: 50%; background: #8FA397; color: #fff; font-size: 24rpx; display: flex; align-items: center; justify-content: center; margin-right: 14rpx; }
+.builtin-title { font-size: 28rpx; font-weight: 600; color: #4F5B53; }
+.builtin-row { display: flex; padding: 8rpx 0; font-size: 24rpx; }
+.builtin-k { width: 120rpx; color: #7A847C; }
+.builtin-v { flex: 1; color: #3D463F; }
+.builtin-note { font-size: 22rpx; color: #7A847C; line-height: 1.6; margin-top: 14rpx; padding-top: 14rpx; border-top: 1rpx solid #E3E9E1; }
 .save-btn { margin-top: 12rpx; }
 .menu-row { display: flex; align-items: center; padding: 24rpx 0; border-bottom: 1rpx solid #EDE4DA; }
 .menu-row:last-child { border-bottom: none; }
